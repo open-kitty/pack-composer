@@ -33,7 +33,7 @@ flowchart TB
 | `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs | helm primitives (`libs/ui`) |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
 | `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
-| `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/` |
+| `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter | the port |
 | `layout/` | The shell: navigation, theme, connection status | state (connection only) |
@@ -43,7 +43,9 @@ Rules the code keeps:
 - **A port never throws.** Every call returns `ok` (with the entity tag, when Charter answered one), `refused`
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.
-- **Every view has five states**: loading, ready, empty, refused, unavailable.
+- **Every view has five states**: loading, ready, empty, refused, unavailable. Reading the same thing again (after a
+  write, or "Read again") keeps the previous answer on screen, marked as refreshing, until the new one is in; a read
+  for something else starts from loading. An answer that cannot be read (cut off, not JSON) is unavailable, not empty.
 - **Words are Charter's.** States, reasons, codes and details are shown as Charter answers them. Colour is a display
   choice; an unknown word is neutral.
 - **No composition in the frontend.** The offering is shown in Charter's order; what is in force is read per
