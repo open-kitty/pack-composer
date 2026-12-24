@@ -12,36 +12,43 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-defaults:
-  run:
-    working-directory: server
-
 jobs:
-  server:
-    name: Server (fmt, vet, unit tests)
+  web-ui:
+    name: Web UI (build, unit tests)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-ui
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Go
-        uses: actions/setup-go@v5
+      - uses: actions/setup-node@v4
         with:
-          go-version-file: server/go.mod
-          cache-dependency-path: server/go.sum
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
 
-      # gofmt exits 0 whether or not it reports anything, so the job has to
-      # fail on non-empty output rather than on the exit status.
-      - name: Check formatting
-        run: |
-          unformatted=$(gofmt -l .)
-          if [ -n "$unformatted" ]; then
-            echo "::error::gofmt reported unformatted files:"
-            echo "$unformatted"
-            exit 1
-          fi
+      - name: Install
+        run: npm ci --no-audit --no-fund
 
-      - name: Vet
-        run: go vet ./...
+      - name: Build
+        run: npm run build
 
       - name: Unit tests
-        run: go test ./...
+        run: npm test -- --watch=false
+
+  host:
+    name: Host (unit tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: host
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests
+        run: npm test

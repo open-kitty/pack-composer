@@ -1,0 +1,70 @@
+import type {
+  Activation,
+  ActivationList,
+  ActivationPackList,
+  ApiRoot,
+  ArtifactEnvelope,
+  ArtifactPage,
+  EffectiveArtifactDetail,
+  EffectiveArtifactPage,
+  KindTaxonomy,
+  Offering,
+  Pack,
+  PackDocument,
+  PresetList,
+  ReferenceList,
+  ServiceInfo,
+  SkippedReport,
+  TensionsReport,
+} from './charter.models';
+import type { Result } from './result';
+
+/** What the host says about itself: never the token, only whether it has one. */
+export interface HostInfo {
+  charterUrl: string;
+  tokenConfigured: boolean;
+  tokenSource: string;
+}
+
+export interface EffectiveQuery {
+  kind?: string;
+  state?: string;
+  pageCursor?: string;
+}
+
+/**
+ * The Charter port: transport-free, typed from the contract, and never throws.
+ * Feature state depends on this abstraction; the HTTP adapter and test
+ * fixtures implement it.
+ */
+export abstract class CharterPort {
+  abstract hostInfo(): Promise<Result<HostInfo>>;
+  abstract root(): Promise<Result<ApiRoot>>;
+  abstract info(): Promise<Result<ServiceInfo>>;
+  abstract offering(): Promise<Result<Offering>>;
+  abstract kinds(): Promise<Result<KindTaxonomy>>;
+
+  abstract pack(packId: string): Promise<Result<Pack>>;
+  abstract packDocument(packId: string): Promise<Result<PackDocument>>;
+  abstract packPresets(packId: string): Promise<Result<PresetList>>;
+  abstract packArtifacts(packId: string, kind?: string, pageCursor?: string): Promise<Result<ArtifactPage>>;
+  abstract packArtifact(packId: string, kind: string, artifactId: string): Promise<Result<ArtifactEnvelope>>;
+  abstract artifactReferences(packId: string, kind: string, artifactId: string): Promise<Result<ReferenceList>>;
+
+  abstract activations(): Promise<Result<ActivationList>>;
+  abstract activation(activationId: string): Promise<Result<Activation>>;
+  abstract activationPacks(activationId: string): Promise<Result<ActivationPackList>>;
+  abstract effectiveArtifacts(activationId: string, query?: EffectiveQuery): Promise<Result<EffectiveArtifactPage>>;
+  abstract effectiveArtifact(activationId: string, kind: string, artifactId: string): Promise<Result<EffectiveArtifactDetail>>;
+  /**
+   * The body of an artefact as it is in force under an activation, for the
+   * kinds Charter answers one for (agent_profile, skill, mission_type): a
+   * mission type there carries the guards the step enhancements in force add.
+   */
+  abstract effectiveBody(activationId: string, kind: string, artifactId: string): Promise<Result<ArtifactEnvelope>>;
+  abstract tensions(activationId: string): Promise<Result<TensionsReport>>;
+  abstract skipped(activationId: string): Promise<Result<SkippedReport>>;
+
+  /** The contract version the last answer from Charter named, if any. */
+  abstract lastContractVersion(): string | null;
+}

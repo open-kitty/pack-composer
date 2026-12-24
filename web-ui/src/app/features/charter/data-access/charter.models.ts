@@ -1,0 +1,257 @@
+/**
+ * The parts of Charter's contract (charter API 0.2.0-rc.10) this interface
+ * reads. Written from the published OpenAPI document and the answers of a
+ * running rc.10, not from any copy of Charter's rules. Values Charter names
+ * from a closed list it may extend (a state, a reason, a policy) are kept as
+ * plain strings: the interface shows what Charter says.
+ */
+
+/** The contract release this interface was written against. */
+export const PINNED_CONTRACT_VERSION = '0.2.0-rc.10';
+
+export interface Link {
+  href: string;
+  method?: string;
+  templated?: boolean;
+}
+export type Links = Record<string, Link | undefined>;
+
+/** application/problem+json, as Charter answers every refusal. */
+export interface Problem {
+  type?: string;
+  title: string;
+  status: number;
+  detail?: string;
+  instance?: string;
+  code?: string;
+  retryable?: boolean;
+  violations?: RefusalViolation[];
+  packs?: RefusalPack[];
+  requiredBy?: { packId: string; name?: string; descriptorPackId?: string }[];
+}
+
+export interface RefusalViolation {
+  pointer: string;
+  code: string;
+  detail: string;
+}
+
+export interface RefusalPack {
+  descriptorPackId: string;
+  packId: string;
+  name: string;
+}
+
+export interface ServiceInfo {
+  serviceVersion: string;
+  contractVersion: string;
+  packsContractVersion: string;
+  packSchemaVersions: { schema: string; schemaVersion: string }[];
+  worktree?: string;
+  sourceFingerprint?: string;
+  _links?: Links;
+}
+
+export interface ApiRoot {
+  _links: Links;
+}
+
+export interface PackDependency {
+  descriptorPackId: string;
+  range?: string;
+  version?: string;
+}
+
+export interface OfferingPack {
+  packId: string;
+  descriptorPackId: string;
+  name: string;
+  version: string;
+  level?: string;
+  dependsOn: PackDependency[];
+  registrationState: string;
+  registeredRevision?: string;
+  _links?: Links;
+}
+
+export interface RefusedClosure {
+  code?: string;
+  detail?: string;
+  packs?: RefusalPack[];
+  [key: string]: unknown;
+}
+
+export interface Offering {
+  packs: OfferingPack[];
+  refusedClosures?: RefusedClosure[];
+  _links?: Links;
+}
+
+export interface KindEntry {
+  kind: string;
+  artifact: boolean;
+  activatable: boolean;
+  plural?: string;
+  artifactKind?: string;
+}
+
+export interface KindTaxonomy {
+  kinds: KindEntry[];
+}
+
+export interface Pack {
+  packId: string;
+  descriptorPackId: string;
+  name: string;
+  version: string;
+  revision: string;
+  registrationState: string;
+  registeredRevision?: string;
+  _links?: Links;
+}
+
+export interface PageInfo {
+  hasNextPage: boolean;
+  nextPageCursor: string | null;
+  pageSize: number;
+}
+
+export interface ArtifactSummary {
+  kind: string;
+  id: string;
+  title?: string;
+  _links?: Links;
+}
+
+export interface ArtifactPage {
+  items: ArtifactSummary[];
+  page?: PageInfo;
+  _links?: Links;
+}
+
+/**
+ * An artefact as Charter answers it: kind, id and pack, plus one member that
+ * holds the kind's own body (for example `directive`, `agentProfile` or
+ * `missionType`). The interface renders that body as it comes.
+ */
+export interface ArtifactEnvelope {
+  kind: string;
+  id: string;
+  packId: string;
+  _links?: Links;
+  [member: string]: unknown;
+}
+
+export interface ArtifactReference {
+  reference: string;
+  relation: string;
+  urn?: string;
+  holdingPack?: { packId: string; name?: string };
+  _links?: Links;
+}
+
+export interface ReferenceList {
+  items: ArtifactReference[];
+}
+
+export interface PresetMember {
+  id: string;
+  mustHave: boolean;
+}
+
+export interface Preset {
+  id: string;
+  description?: string;
+  _links?: Links;
+  /** activatedDirectives, activatedTactics, activatedMissionTypes and the like. */
+  [member: string]: unknown;
+}
+
+export interface PresetList {
+  items: Preset[];
+}
+
+export interface PackDocument {
+  [member: string]: unknown;
+}
+
+export interface ActivationConfig {
+  schemaVersion: number;
+  packs: { packId: string; [key: string]: unknown }[];
+  selected?: Record<string, string[]>;
+  deactivated?: Record<string, string[]>;
+  [member: string]: unknown;
+}
+
+export interface Activation {
+  activationId: string;
+  revision: string;
+  config: ActivationConfig;
+  denyNotApplied?: unknown[];
+  _links?: Links;
+}
+
+export interface ActivationSummary {
+  activationId: string;
+  revision?: string;
+  _links?: Links;
+  [member: string]: unknown;
+}
+
+export interface ActivationList {
+  items: ActivationSummary[];
+  unreadable?: unknown[];
+  _links?: Links;
+}
+
+export interface EffectiveArtifact {
+  kind: string;
+  artifactId: string;
+  packId: string;
+  state: string;
+  reason?: string;
+  required?: boolean;
+  policy?: string;
+  enforcement?: string;
+  _links?: Links;
+  [member: string]: unknown;
+}
+
+export interface EffectiveSummary {
+  [state: string]: number;
+}
+
+export interface EffectiveArtifactPage {
+  activationId: string;
+  revision: string;
+  governanceFingerprint: string;
+  summary?: EffectiveSummary;
+  items: EffectiveArtifact[];
+  page?: PageInfo;
+  _links?: Links;
+}
+
+export interface EffectiveArtifactDetail extends EffectiveArtifact {
+  activationId: string;
+  revision: string;
+  governanceFingerprint: string;
+}
+
+export interface TensionsReport {
+  activationId: string;
+  revision: string;
+  governanceFingerprint: string;
+  tensions: Record<string, unknown>[];
+  findings: Record<string, unknown>[];
+}
+
+export interface SkippedReport {
+  activationId: string;
+  revision: string;
+  governanceFingerprint: string;
+  report: Record<string, unknown[]>;
+}
+
+export interface ActivationPackList {
+  packs: OfferingPack[];
+}

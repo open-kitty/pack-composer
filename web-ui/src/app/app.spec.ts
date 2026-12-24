@@ -1,33 +1,11 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { App } from './app';
 import { routes } from './app.routes';
-import { ChartersReadService } from './features/charters/data-access';
-import type { CharterSummary } from './features/charters/models';
-import { ActiveCharterStore } from './features/charters/shared';
-
-class FakeActiveCharterStore {
-  private readonly _charters = signal<CharterSummary[]>([]);
-  charters = this._charters.asReadonly();
-  activeCharterId = (): string | null => null;
-
-  refresh(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  setActiveCharterId(): void {
-    // no-op
-  }
-}
-
-class FakeChartersReadService {
-  list(): Promise<{ items: never[]; page: number; perPage: number; totalItems: number; totalPages: number }> {
-    return Promise.resolve({ items: [], page: 1, perPage: 200, totalItems: 0, totalPages: 0 });
-  }
-}
+import { CharterPort } from './features/charter/data-access/charter-port';
+import { FixtureCharterPort } from './features/charter/testing';
 
 function stubMatchMedia(matches = false): void {
   Object.defineProperty(window, 'matchMedia', {
@@ -50,44 +28,30 @@ function stubMatchMedia(matches = false): void {
 describe('App', () => {
   beforeEach(async () => {
     localStorage.clear();
-    document.documentElement.classList.remove('dark');
     stubMatchMedia();
-
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [
-        provideRouter(routes),
-        provideSpartanHlm(),
-        { provide: ActiveCharterStore, useClass: FakeActiveCharterStore },
-        { provide: ChartersReadService, useClass: FakeChartersReadService },
-      ],
+      providers: [provideRouter(routes), provideSpartanHlm(), { provide: CharterPort, useValue: new FixtureCharterPort() }],
     }).compileComponents();
   });
 
   afterEach(() => {
     TestBed.resetTestingModule();
     localStorage.clear();
-    document.documentElement.classList.remove('dark');
   });
 
-  it('should create the app', () => {
+  it('renders the shell with its navigation and the connection page', async () => {
     const fixture = TestBed.createComponent(App);
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('should render the project shell chrome', async () => {
-    const fixture = TestBed.createComponent(App);
-    const router = TestBed.inject(Router);
-    await router.navigateByUrl('/');
+    await TestBed.inject(Router).navigateByUrl('/');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Pack Composer');
-    expect(compiled.querySelector('nav[aria-label="Primary"]')).toBeTruthy();
-    expect(
-      compiled.querySelector('button[aria-label="Theme selector"]'),
-    ).toBeTruthy();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Pack Composer');
+    const links = Array.from(el.querySelectorAll('nav[aria-label="Primary"] a')).map((a) => a.textContent?.trim());
+    expect(links).toEqual(['Connection', 'Offering', 'Activations']);
+    expect(el.querySelector('button[aria-label="Theme selector"]')).toBeTruthy();
+    expect(el.textContent).toContain('Charter 0.2.0-rc.10');
   });
 });

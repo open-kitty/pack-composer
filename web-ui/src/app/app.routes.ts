@@ -6,18 +6,7 @@ export const routes: Routes = [
   {
     path: '',
     component: AppShell,
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'packs' },
-      {
-        path: 'packs',
-        loadChildren: () =>
-          import('./features/packs/packs.routes').then((m) => m.PACKS_ROUTES),
-      },
-      {
-        path: 'charters',
-        loadChildren: () =>
-          import('./features/charters/charters.routes').then((m) => m.CHARTERS_ROUTES),
-      },
-    ],
+    loadChildren: () => import('./features/charter/charter.routes').then((m) => m.CHARTER_ROUTES),
   },
+  { path: '**', redirectTo: '' },
 ];

@@ -3,41 +3,92 @@
 > [!WARNING]
 > This project is under active development. Expect breaking changes, missing features, and rough edges.
 
-Pack Composer is a tool for managing and visualizing [Spec Kitty](https://github.com) doctrine packs. It lets you view, adjust, build, import, and export packs from a self-hostable instance — useful for organizational collaboration or local development.
+Pack Composer is a human interface to [Charter](https://github.com/open-kitty/spec-kitty-charter), the service that
+holds Spec Kitty governance: the packs it offers, the activations that put their artefacts in force, and the reasons
+for what is in force. Pack Composer presents what Charter answers and submits what the person intends. It keeps no
+registry, composes no packs and decides nothing: Charter does.
 
-The project has two parts:
+It has two parts:
 
-- **`server/`** — a Go-extended [PocketBase](https://pocketbase.io/) backend that stores pack metadata and exposes import/refresh/export/remove APIs.
-- **`web-ui/`** — an [Angular](https://angular.dev/) frontend for browsing and managing packs.
+- **`web-ui/`** — an [Angular](https://angular.dev/) application: the explorer.
+- **`host/`** — a small Node program that serves the web UI on loopback and forwards its requests to a local Charter.
+  Charter refuses every request a browser makes, by design, so the page cannot call it directly. The host holds the
+  token, adds it to each forwarded request, and stores nothing. See [docs/architecture.md](docs/architecture.md).
+
+What it does today:
+
+- **Connect**: which Charter answers, its service and contract versions, and whether the host holds a token.
+- **Browse the offering**: the packs Charter holds, in its order, with their registration state and dependencies, and
+  the pack closures Charter refuses.
+- **Browse a pack**: its artefacts by kind (directives, tactics, agent profiles, skills, mission types and the rest),
+  its presets and its document; an artefact's body and references; a mission type's steps and lifecycle, in the order
+  Charter gives them.
+- **Inspect activations**: the effective set, with each artefact's state, reason, pack, requirement, policy and
+  enforcement; the activation's packs, tensions, skipped report and stored document.
+- **Understand refusals and unavailability**: every refusal is Charter's problem, rendered as it came (code, detail,
+  violations by pointer, packs named). A Charter that cannot be reached is shown as unavailable, never as empty.
 
 ## Prerequisites
 
-- [Go](https://go.dev/) 1.23+
-- [Node.js](https://nodejs.org/) and npm
-- [Spec Kitty CLI](https://github.com) on `PATH` (only required for export/validate flows)
+- [Node.js](https://nodejs.org/) 22 or later, and npm.
+- A running Charter service, `service-v0.1.0-rc.10` or the release this interface names on its connection page.
+  Running Charter needs Java 25; Charter's guide
+  [Run the service](https://github.com/open-kitty/spec-kitty-charter/blob/main/docs/guides/run-the-service.md)
+  covers getting it, its token and its packs.
 
 ## Running locally
 
-### 1. Start the server
+### 1. Start Charter
+
+From a working directory of your choice, with the jar and its checksum checked as Charter's guide describes:
 
 ```bash
-cd server
-go run . serve
+(umask 077 && openssl rand -hex 32 > charter.token)
+CHARTER_TOKEN="$(cat charter.token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
+  --configRootLocation="$PWD/charter" --server.port=18080
 ```
 
-By default, the API is served at `http://127.0.0.1:8090/api/` and an admin dashboard at `http://127.0.0.1:8090/_/`.
+Charter listens on `127.0.0.1` only. That token holds every scope. To explore with less, give the host a scoped token
+instead (`offering:read activation:read` for reading only; see Charter's `charter.scoped-tokens`).
 
-### 2. Start the web UI
+### 2. Build the web UI
 
 ```bash
 cd web-ui
-npm install
-npm start
+npm ci
+npm run build
 ```
 
-Open `http://localhost:4200/` in your browser. The UI is configured to talk to the server running on `localhost:8090`.
+### 3. Start the host
+
+From the repository root:
+
+```bash
+CHARTER_TOKEN_FILE=<path to charter.token> node host/src/main.mjs
+```
+
+Open `http://127.0.0.1:4310/`.
+
+The host reads:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CHARTER_URL` | `http://127.0.0.1:18080` | The Charter to forward to. Loopback only. |
+| `CHARTER_TOKEN_FILE` | — | A file holding the token the host sends. Preferred over `CHARTER_TOKEN`. |
+| `CHARTER_TOKEN` | — | The token itself, if no file is given. |
+| `PACK_COMPOSER_PORT` | `4310` | The port the host listens on. |
+| `PACK_COMPOSER_HOST` | `127.0.0.1` | The loopback address the host listens on (`127.0.0.1`, `::1` or `localhost`). |
+| `PACK_COMPOSER_STATIC` | `web-ui/dist/web-ui/browser` | The built web UI to serve. |
+
+### Working on the web UI
+
+Start the host as above, then run `npm start` in `web-ui`. The development server on `http://localhost:4200/`
+forwards `/api/charter` and `/host` to the host on port 4310.
+
+Tests: `npm test` in `web-ui` (Vitest) and `npm test` in `host` (Node's test runner).
 
 ## Notes
 
-- The server currently runs without authentication and is intended for localhost or trusted-network use only.
-- See `server/README.md` for backend API details and `web-ui/README.md` for frontend tooling.
+- Pack Composer is for local, single-operator use. The host listens on loopback only and refuses requests addressed to
+  any other host name. Whoever can reach it acts with its token's authority; Charter decides what that authority is.
+- Authoring pack source (the files of a pack) happens in the pack's own repository, not here.
