@@ -286,3 +286,69 @@ export interface PresetOptions {
   force?: boolean;
   replace?: boolean;
 }
+
+/** The body of a registration from a source (PackSource): one closed object. */
+export interface PackSource {
+  kind: 'https_archive' | 'git' | 'filesystem';
+  packId: string;
+  url?: string;
+  ref?: string;
+  commit?: string;
+  sha256?: string;
+  path?: string;
+}
+
+export interface PackRegistrationResult {
+  packId: string;
+  descriptorPackId: string;
+  name: string;
+  version: string;
+  revision: string;
+  registrationState: string;
+  outcome?: string;
+  previousVersion?: string;
+  previousRevision?: string;
+  previousRegistrationState?: string;
+  dryRun?: boolean;
+  source?: Record<string, unknown>;
+  notices?: Record<string, unknown>;
+  diagnostics?: Record<string, unknown>[];
+  _links?: Links;
+}
+
+/** The status of one registration: pending, running, then succeeded or refused for good. */
+export interface PackRegistrationStatus {
+  registrationId: string;
+  state: string;
+  packId: string;
+  acceptedAt: string;
+  finishedAt?: string;
+  result?: PackRegistrationResult;
+  problem?: Problem;
+  _links?: Links;
+}
+
+/** One pack of Open Packs' registration index, as Open Packs publishes it. */
+export interface IndexPack {
+  name: string;
+  asset: string;
+  sha256: string;
+  descriptor_pack_id?: string;
+  version: string;
+  level?: string;
+  depends_on?: { name?: string; range?: string; descriptor_pack_id?: string }[];
+}
+
+export interface RegistrationIndex {
+  schema_version: number;
+  tag: string;
+  commit?: string;
+  packs: IndexPack[];
+}
+
+/** What the host answers for the index: the index, where it came from, and where its archives are. */
+export interface OpenPacksIndexAnswer {
+  source: { kind: string; location: string };
+  assetBaseUrl: string | null;
+  index: RegistrationIndex;
+}

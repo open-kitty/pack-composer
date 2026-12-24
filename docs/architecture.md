@@ -55,6 +55,11 @@ Rules the code keeps:
   entity tag the page last read (`If-Match`; a create under a chosen id sends `If-None-Match: *`). After a write the
   page reads again; a `412` is reported as stale and never retried. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
+- **Registration is followed, not stored.** A registration answers `202` with a status; `state/registration.state.ts`
+  follows it with an RxJS stream (one request, then a poll every second until `succeeded` or `refused`; a new request
+  cancels the old). Only the registration in hand is shown. The Open Packs index is read through the host
+  (`/host/open-packs-index`), which reads it from the configured release, URL or file on every request and keeps no
+  copy. The index is discovery only; Charter says what is registered.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
 
@@ -76,6 +81,10 @@ a deliberate security property of Charter. It is a transport adapter:
   `If-None-Match`. (The platform `fetch` adds `Sec-Fetch-Mode`, which Charter refuses.)
 - It **stores nothing and decides nothing.** What the interface may do is what the token's scopes allow; Charter
   decides, and its refusal is shown.
+
+It also reads Open Packs' registration index for the page (`/host/open-packs-index`), from the configured source,
+on every request. It fetches no pack archive: Charter fetches a registered source itself, and an uploaded archive is
+streamed through to Charter.
 
 Its own problems carry a `host_` code and an `X-Pack-Composer-Host` header, so the page tells them apart from
 Charter's.

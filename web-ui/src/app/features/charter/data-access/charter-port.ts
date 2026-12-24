@@ -1,4 +1,7 @@
 import type {
+  OpenPacksIndexAnswer,
+  PackRegistrationStatus,
+  PackSource,
   Activation,
   ActivationChange,
   ActivationConfig,
@@ -82,6 +85,17 @@ export abstract class CharterPort {
   abstract excludeArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string): Promise<Result<ActivationChange>>;
   abstract reactivateArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string): Promise<Result<ActivationChange>>;
   abstract applyPreset(activationId: string, presetId: string, ifMatch: string, options?: PresetOptions): Promise<Result<ActivationChange>>;
+
+  // Pack registration (slice S4). A registration is asynchronous: Charter
+  // answers 202 with a status, which is then followed until it ends.
+
+  /** Registers a whole pack from a source Charter fetches. With dryRun, Charter judges it and stores nothing. */
+  abstract registerFromSource(source: PackSource, dryRun: boolean): Promise<Result<PackRegistrationStatus>>;
+  /** Registers a whole pack from an archive the person uploads. */
+  abstract registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean): Promise<Result<PackRegistrationStatus>>;
+  abstract registration(registrationId: string): Promise<Result<PackRegistrationStatus>>;
+  /** Open Packs' published registration index, read by the host. Discovery only: Charter says what is registered. */
+  abstract openPacksIndex(): Promise<Result<OpenPacksIndexAnswer>>;
 
   /** The contract version the last answer from Charter named, if any. */
   abstract lastContractVersion(): string | null;

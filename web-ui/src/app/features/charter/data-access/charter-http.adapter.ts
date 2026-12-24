@@ -1,6 +1,9 @@
 import { InjectionToken, inject, signal } from '@angular/core';
 
 import type {
+  OpenPacksIndexAnswer,
+  PackRegistrationStatus,
+  PackSource,
   Activation,
   ActivationChange,
   ActivationConfig,
@@ -30,6 +33,7 @@ import { ok, refused, unavailable, type Result } from './result';
 /** Where the same-origin host forwards Charter's /api/v1 root. */
 export const CHARTER_BASE = '/api/charter';
 export const HOST_INFO_PATH = '/host/info';
+export const INDEX_PATH = '/host/open-packs-index';
 /** The header that marks a request as the page's own write, for the host's write guard. */
 export const INTENT_HEADER = 'x-pack-composer-intent';
 
@@ -118,7 +122,7 @@ export class CharterHttpAdapter extends CharterPort {
       // without a token, is unavailable; a write the host does not offer is a
       // refusal of the host's, still carried as a problem.
       const problem = isProblem(body) ? body : undefined;
-      const unavailableCodes = ['host_charter_unavailable', 'host_token_missing', 'host_page_missing'];
+      const unavailableCodes = ['host_charter_unavailable', 'host_token_missing', 'host_page_missing', 'host_index_unavailable'];
       if (unavailableCodes.includes(hostCode)) {
         return unavailable(hostCode === 'host_charter_unavailable' ? 'charter' : 'host', problem?.detail ?? hostCode, problem);
       }
@@ -147,16 +151,30 @@ export class CharterHttpAdapter extends CharterPort {
 
   /** A write: marked as the page's intent for the host, with its preconditions. */
   private write<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body: unknown, headers: Record<string, string> = {}): Promise<Result<T>> {
+    const raw = body instanceof Blob;
     const init: RequestInit = {
       method,
       headers: {
         [INTENT_HEADER]: 'write',
-        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(body === undefined || raw ? {} : { 'content-type': 'application/json' }),
         ...headers,
       },
     };
-    if (body !== undefined) init.body = JSON.stringify(body);
+    if (body !== undefined) init.body = raw ? body : JSON.stringify(body);
     return this.request<T>(CHARTER_BASE + path, init);
+  }
+
+  override registerFromSource(source: PackSource, dryRun: boolean) {
+    return this.write<PackRegistrationStatus>('POST', `/packs${dryRun ? '?dryRun=true' : ''}`, source);
+  }
+  override registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean) {
+    return this.write<PackRegistrationStatus>('PUT', `/packs/${enc(packId)}${dryRun ? '?dryRun=true' : ''}`, archive, { 'content-type': contentType });
+  }
+  override registration(registrationId: string) {
+    return this.get<PackRegistrationStatus>(`/pack-registrations/${enc(registrationId)}`);
+  }
+  override openPacksIndex() {
+    return this.request<OpenPacksIndexAnswer>(INDEX_PATH);
   }
 
   override createActivation(config: ActivationConfig, activationId?: string) {

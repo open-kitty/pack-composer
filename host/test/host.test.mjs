@@ -19,6 +19,7 @@ let staticDir;
 before(async () => {
   charter = http.createServer((req, res) => {
     let body = '';
+    req.setEncoding('latin1');
     req.on('data', (chunk) => (body += chunk));
     req.on('end', () => {
       seen.push({ method: req.method, url: req.url, headers: req.headers, body });
@@ -245,4 +246,24 @@ test('a write that is not from the page is refused before Charter sees it', asyn
     assert.equal(JSON.parse(res.body).code, 'host_write_not_from_page', c.name);
   }
   assert.equal(seen.length, 0);
+});
+
+test('a registration from a source and an archive upload are forwarded as sent', async () => {
+  seen.length = 0;
+  const page = { origin: `http://127.0.0.1:${host.port}`, 'sec-fetch-site': 'same-origin', 'x-pack-composer-intent': 'write' };
+  const src = await request('POST', '/api/charter/packs?dryRun=true', { ...page, 'content-type': 'application/json' }, '{"kind":"git","packId":"p"}');
+  assert.equal(src.status, 200);
+  const bytes = Buffer.from([0x1f, 0x8b, 0x08, 0x00, 0xff]);
+  const up = await request('PUT', '/api/charter/packs/foundation', { ...page, 'content-type': 'application/gzip', 'content-length': String(bytes.length) }, bytes);
+  assert.equal(up.status, 200);
+  assert.equal(seen[0].url, '/api/v1/packs?dryRun=true');
+  assert.equal(seen[1].method, 'PUT');
+  assert.equal(seen[1].headers['content-type'], 'application/gzip');
+  assert.equal(Buffer.from(seen[1].body, 'latin1').length, bytes.length);
+});
+
+test('removing a pack is not offered', async () => {
+  const page = { origin: `http://127.0.0.1:${host.port}`, 'sec-fetch-site': 'same-origin', 'x-pack-composer-intent': 'write' };
+  const res = await request('DELETE', '/api/charter/packs/foundation', page);
+  assert.equal(res.status, 405);
 });

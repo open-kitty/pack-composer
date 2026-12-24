@@ -30,6 +30,11 @@ export const WRITE_OPERATIONS = [
   { id: 'deactivateActivationArtifact', method: 'PUT', pattern: new RegExp(`^/activations/${ID}/exclusions/${ID}/${ID}$`) },
   { id: 'reactivateActivationArtifact', method: 'DELETE', pattern: new RegExp(`^/activations/${ID}/exclusions/${ID}/${ID}$`) },
   { id: 'applyActivationPreset', method: 'PUT', pattern: new RegExp(`^/activations/${ID}/presets/${ID}$`) },
+  // Pack registration (slice S4): a whole pack from a source, or from an
+  // uploaded archive. Removing a pack and the per-artefact writes (authoring)
+  // are not offered.
+  { id: 'registerPackFromSource', method: 'POST', pattern: /^\/packs$/ },
+  { id: 'registerPackFromArchive', method: 'PUT', pattern: new RegExp(`^/packs/${ID}$`) },
 ];
 
 /** @type {Operation} */
