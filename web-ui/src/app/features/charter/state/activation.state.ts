@@ -117,7 +117,7 @@ export class ActivationState {
     try {
       const outcome = await performIntent(this.port, id, etag, config, intent);
       this.outcome.set(outcome);
-      if (outcome.kind === 'changed' && !outcome.deleted) this.reloadAll();
+      if (mayHaveChanged(outcome)) this.reloadAll();
       return outcome;
     } finally {
       this.busy.set(null);
@@ -142,6 +142,18 @@ export class ActivationState {
 
 /** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
 const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);
+
+/**
+ * Whether a write may have changed the activation, so the page reads it again:
+ * a change, an answer that never came (Charter may have committed it), or a
+ * server-side failure (a storage 500 may follow a committed change). A stale
+ * revision or another refusal wrote nothing; there the person decides.
+ */
+export function mayHaveChanged(outcome: WriteOutcome): boolean {
+  if (outcome.kind === 'changed') return !outcome.deleted;
+  if (outcome.kind === 'unavailable') return true;
+  return outcome.problem.status >= 500;
+}
 
 function keysOf(map: Record<string, string[]> | undefined): ReadonlySet<string> {
   const keys = new Set<string>();
