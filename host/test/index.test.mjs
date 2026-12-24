@@ -46,14 +46,27 @@ test('the latest release is found through its published asset', async () => {
 });
 
 test('an index larger than the cap is refused while it arrives', async () => {
+  // 4 MiB in 1 MiB chunks, then the end: a regression fails on the assertion, not on memory.
+  let sent = 0;
   const big = new ReadableStream({
     pull(controller) {
-      controller.enqueue(new Uint8Array(1024 * 1024));
+      if (sent++ < 4) controller.enqueue(new Uint8Array(1024 * 1024));
+      else controller.close();
     },
   });
   const answer = await readOpenPacksIndex(indexSourceOf({ OPEN_PACKS_RELEASE: 'v0.3.0' }), async () => new Response(big));
   assert.equal(answer.ok, false);
   assert.match(answer.detail, /larger than the host reads/);
+});
+
+test("the latest release's index is read only from Open Packs' release downloads", async () => {
+  const fakeFetch = async (url) =>
+    url.endsWith('/releases/latest')
+      ? new Response(JSON.stringify({ tag_name: 'v0.3.0', assets: [{ name: 'registration-index-v0.3.0.json', browser_download_url: 'https://elsewhere.example/registration-index-v0.3.0.json' }] }))
+      : new Response(JSON.stringify(INDEX));
+  const answer = await readOpenPacksIndex(indexSourceOf({}), fakeFetch);
+  assert.equal(answer.ok, false);
+  assert.equal(answer.code, 'host_index_unavailable');
 });
 
 test('an unreachable index is reported, not invented', async () => {

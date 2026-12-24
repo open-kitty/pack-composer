@@ -1,3 +1,4 @@
+import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
@@ -62,8 +63,10 @@ describe('RegistrationPage', () => {
     expect(port.calls.find((c) => c.method === 'registerFromSource')?.args[2]).toEqual({ ifMatch: '"sha256:p"' });
   });
 
-  it('pressing Enter in the form sends nothing and throws nothing', async () => {
+  it('a native submit event reaching the form sends nothing and throws nothing', async () => {
     const port = new FixtureCharterPort();
+    const errors: unknown[] = [];
+    TestBed.configureTestingModule({ providers: [{ provide: ErrorHandler, useValue: { handleError: (e: unknown) => errors.push(e) } }] });
     const fixture = setup(port);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -72,9 +75,10 @@ describe('RegistrationPage', () => {
     const input = el.querySelector('app-registration-form input:not([type])') as HTMLInputElement;
     input.value = 'mine';
     input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    expect(el.querySelector('app-registration-form form')).toBeNull();
+    // Pressing Enter in a form fires a native submit that bubbles; it once reached an output named submit.
+    input.dispatchEvent(new Event('submit', { bubbles: true }));
     await fixture.whenStable();
+    expect(errors).toEqual([]);
     expect(port.calls.some((c) => c.method.startsWith('register'))).toBe(false);
   });
 });
@@ -150,6 +154,19 @@ describe('RegistrationState', () => {
     expect(port.calls.find((c) => c.method === 'registerFromArchive')?.args[4]).toEqual({ ifMatch: '"sha256:p"' });
     expect(port.calls.filter((c) => c.method === 'offering').length).toBeGreaterThan(before);
     expect(port.calls.filter((c) => c.method === 'registerFromArchive')).toHaveLength(1);
+  });
+
+  it('sends nothing when a held pack\'s revision could not be read', async () => {
+    const port = new FixtureCharterPort({ pack: refused({ title: 'Internal error', status: 500, code: 'internal_error' }) });
+    TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
+    const state = TestBed.inject(RegistrationState);
+    for (let i = 0; i < 4; i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    state.submit({ via: 'archive', packId: 'foundation', archive: new Blob(['x']), contentType: 'application/gzip', fileName: 'f.tar.gz', dryRun: false });
+    expect(state.inHand()).toMatchObject({ following: false, result: { kind: 'unavailable' } });
+    expect(port.calls.some((c) => c.method === 'registerFromArchive')).toBe(false);
   });
 
   it('labels and types requests from what the person gave', () => {
