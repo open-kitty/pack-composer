@@ -2,6 +2,9 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { CharterPort } from '../data-access/charter-port';
 import type { EffectiveArtifact, EffectiveArtifactPage } from '../data-access/charter.models';
+import type { PresetList } from '../data-access/charter.models';
+import { ok, type Result } from '../data-access/result';
+import { performIntent, type ActivationIntent, type WriteOutcome } from './activation-editor';
 import { charterResource } from './charter-view';
 import { pagedList } from './paged-list';
 
@@ -44,6 +47,8 @@ export class ActivationState {
     load: (id) => this.port.effectiveArtifacts(id),
   });
   readonly kinds = charterResource({ params: () => true, load: () => this.port.kinds() });
+  /** The offering, to choose the activation's packs from. */
+  readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });
 
   readonly effective = pagedList<{ id: string; kind: string; state: string }, EffectiveArtifact, EffectiveArtifactPage>({
     params: () => {
@@ -64,8 +69,64 @@ export class ActivationState {
   /** The states Charter's summary counts, in its order. */
   readonly summaryEntries = computed(() => Object.entries(this.summary.view().data?.summary ?? {}));
 
+  /** The presets of each pack of the activation's closure, as Charter lists them. */
+  readonly presets = charterResource({
+    params: () => {
+      const packs = this.packs.view().data?.packs;
+      return packs ? packs.map((p) => p.packId) : undefined;
+    },
+    load: (packIds) => this.loadPresets(packIds),
+    isEmpty: (groups) => groups.every((g) => g.result.kind === 'ok' && g.result.data.items.length === 0),
+  });
+
+  /** The intention in flight, if any; the page offers no other write meanwhile. */
+  readonly busy = signal<string | null>(null);
+  /** How the last write ended. */
+  readonly outcome = signal<WriteOutcome | null>(null);
+
+  /** The tag the next write names: the one the activation was last read with. */
+  readonly etag = computed(() => this.activation.view().etag ?? null);
+  readonly canWrite = computed(() => this.etag() !== null && this.busy() === null);
+
+  /** The packs the stored document builds on, in its order. */
+  readonly rootPackIds = computed(
+    () => this.activation.view().data?.config.packs.map((p) => p.packId) ?? [],
+    { equal: (a, b) => a.length === b.length && a.every((id, i) => id === b[i]) },
+  );
+
+  /** What the stored document selects and excludes, by `kind/id`. */
+  readonly selectedKeys = computed(() => keysOf(this.activation.view().data?.config.selected));
+  readonly excludedKeys = computed(() => keysOf(this.activation.view().data?.config.deactivated));
+
   select(activationId: string): void {
+    if (activationId !== this.activationId()) this.outcome.set(null);
     this.activationId.set(activationId);
+  }
+
+  /**
+   * Submits one intention to Charter with the revision last read, then
+   * re-reads. A stale revision (412) is reported, not retried.
+   */
+  async perform(intent: ActivationIntent): Promise<WriteOutcome | null> {
+    const id = this.activationId();
+    const etag = this.etag();
+    const config = this.activation.view().data?.config;
+    if (!id || !etag || !config || this.busy() !== null) return null;
+    const label = intent.type;
+    this.busy.set(label);
+    try {
+      const outcome = await performIntent(this.port, id, etag, config, intent);
+      this.outcome.set(outcome);
+      if (outcome.kind === 'changed' && !outcome.deleted) this.reloadAll();
+      return outcome;
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  private async loadPresets(packIds: string[]): Promise<Result<{ packId: string; result: Result<PresetList> }[]>> {
+    const groups = await Promise.all(packIds.map(async (packId) => ({ packId, result: await this.port.packPresets(packId) })));
+    return ok(groups);
   }
 
   reloadAll(): void {
@@ -75,11 +136,18 @@ export class ActivationState {
     this.skipped.reload();
     this.summary.reload();
     this.effective.reload();
+    this.presets.reload();
   }
 }
 
 /** The kinds with a literal effective read that carries a body (charter API 0.2.0-rc.10). */
 const EFFECTIVE_BODY_KINDS = new Set(['agent_profile', 'skill', 'mission_type']);
+
+function keysOf(map: Record<string, string[]> | undefined): ReadonlySet<string> {
+  const keys = new Set<string>();
+  for (const [kind, ids] of Object.entries(map ?? {})) for (const id of ids ?? []) keys.add(`${kind}/${id}`);
+  return keys;
+}
 
 export interface EffectiveKey {
   activationId: string;

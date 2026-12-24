@@ -13,11 +13,24 @@ const SEGMENT = '[A-Za-z0-9._~%-]+';
  * @typedef {{ id: string, method: string, pattern: RegExp }} Operation
  */
 
+const ID = SEGMENT;
+
 /**
- * The writes the interface offers. The explorer (slice S2) offers none.
+ * The writes the interface offers, by Charter operation id. Each still needs
+ * the token's scope, which Charter judges.
  * @type {Operation[]}
  */
-export const WRITE_OPERATIONS = [];
+export const WRITE_OPERATIONS = [
+  // Activation administration (slice S3).
+  { id: 'createActivation', method: 'POST', pattern: /^\/activations$/ },
+  { id: 'replaceActivation', method: 'PUT', pattern: new RegExp(`^/activations/${ID}$`) },
+  { id: 'deleteActivation', method: 'DELETE', pattern: new RegExp(`^/activations/${ID}$`) },
+  { id: 'selectActivationArtifact', method: 'PUT', pattern: new RegExp(`^/activations/${ID}/selections/${ID}/${ID}$`) },
+  { id: 'unselectActivationArtifact', method: 'DELETE', pattern: new RegExp(`^/activations/${ID}/selections/${ID}/${ID}$`) },
+  { id: 'deactivateActivationArtifact', method: 'PUT', pattern: new RegExp(`^/activations/${ID}/exclusions/${ID}/${ID}$`) },
+  { id: 'reactivateActivationArtifact', method: 'DELETE', pattern: new RegExp(`^/activations/${ID}/exclusions/${ID}/${ID}$`) },
+  { id: 'applyActivationPreset', method: 'PUT', pattern: new RegExp(`^/activations/${ID}/presets/${ID}$`) },
+];
 
 /** @type {Operation} */
 const READ = { id: 'read', method: 'GET', pattern: new RegExp(`^/(?:${SEGMENT}(?:/${SEGMENT})*)?/?$`) };
