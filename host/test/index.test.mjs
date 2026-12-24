@@ -35,14 +35,25 @@ test('the latest release is found through its published asset', async () => {
   const fakeFetch = async (url) => {
     seen.push(url);
     if (url.endsWith('/releases/latest')) {
-      return new Response(JSON.stringify({ tag_name: 'v0.3.0', assets: [{ name: 'registration-index-v0.3.0.json', browser_download_url: 'https://dl.example/registration-index-v0.3.0.json' }] }));
+      return new Response(JSON.stringify({ tag_name: 'v0.3.0', assets: [{ name: 'registration-index-v0.3.0.json', browser_download_url: 'https://github.com/open-kitty/open-packs/releases/download/v0.3.0/registration-index-v0.3.0.json' }] }));
     }
     return new Response(JSON.stringify(INDEX));
   };
   const answer = await readOpenPacksIndex(indexSourceOf({}), fakeFetch);
   assert.equal(answer.ok, true);
-  assert.equal(answer.body.source.location, 'https://dl.example/registration-index-v0.3.0.json');
+  assert.equal(answer.body.source.location, 'https://github.com/open-kitty/open-packs/releases/download/v0.3.0/registration-index-v0.3.0.json');
   assert.equal(seen.length, 2);
+});
+
+test('an index larger than the cap is refused while it arrives', async () => {
+  const big = new ReadableStream({
+    pull(controller) {
+      controller.enqueue(new Uint8Array(1024 * 1024));
+    },
+  });
+  const answer = await readOpenPacksIndex(indexSourceOf({ OPEN_PACKS_RELEASE: 'v0.3.0' }), async () => new Response(big));
+  assert.equal(answer.ok, false);
+  assert.match(answer.detail, /larger than the host reads/);
 });
 
 test('an unreachable index is reported, not invented', async () => {
