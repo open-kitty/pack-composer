@@ -23,7 +23,17 @@ const FORWARDED_RESPONSE_HEADERS = [
   'charter-contract-version',
   'charter-worktree',
   'charter-source-fingerprint',
+  'content-security-policy',
+  'content-disposition',
 ];
+
+/**
+ * The policy a forwarded answer carries when Charter sends none. The page only
+ * ever fetches these answers; none is a document to run. Without it, an asset
+ * payload a pack declares as HTML or script would run in the host's origin
+ * and could send writes the host takes for the page's own.
+ */
+const FORWARDED_CSP = "sandbox; default-src 'none'";
 
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -150,6 +160,12 @@ export function createHandler(config, runtime) {
 async function forwardToCharter(config, req, res, url) {
   const method = req.method ?? 'GET';
   const subPath = url.pathname.slice(CHARTER_PREFIX.length) || '/';
+  if (/%2f|%5c/i.test(subPath)) {
+    // An encoded separator would name one segment to this host and several to
+    // Charter, so the operation list could not say what is forwarded.
+    hostProblem(res, 400, 'host_bad_request', 'Bad request', 'The path holds an encoded slash or backslash.');
+    return;
+  }
   const operation = matchOperation(method, subPath);
   if (!operation) {
     hostProblem(
@@ -204,12 +220,27 @@ async function forwardToCharter(config, req, res, url) {
           const value = charterRes.headers[name];
           if (value !== undefined) out[name] = value;
         }
+        if (out['content-security-policy'] === undefined) out['content-security-policy'] = FORWARDED_CSP;
         res.writeHead(charterRes.statusCode ?? 502, out);
         charterRes.pipe(res);
         charterRes.on('end', resolve);
-        charterRes.on('error', resolve);
+        // An answer cut off mid-body must end the page's request too, or it
+        // waits for ever: pipe does not end its destination on a source error.
+        const cutOff = () => {
+          if (!charterRes.complete) res.destroy();
+          resolve();
+        };
+        charterRes.on('error', cutOff);
+        charterRes.on('aborted', cutOff);
+        charterRes.on('close', () => {
+          if (!charterRes.complete) cutOff();
+        });
       },
     );
+    // A page that goes away takes its forwarded request with it.
+    res.on('close', () => {
+      if (!res.writableFinished) upstream.destroy();
+    });
     upstream.on('timeout', () => upstream.destroy(new Error('timed out')));
     upstream.on('error', (error) => {
       if (!res.headersSent) {

@@ -95,6 +95,8 @@ test('Charter headers the interface needs come back; others do not', async () =>
   assert.equal(res.headers.etag, '"sha256:abc"');
   assert.equal(res.headers['charter-contract-version'], '0.2.0-rc.10');
   assert.equal(res.headers['set-cookie'], undefined);
+  // A forwarded answer never runs as a document in the host's origin.
+  assert.equal(res.headers['content-security-policy'], "sandbox; default-src 'none'");
 });
 
 test('the token never reaches the page', async () => {
@@ -130,7 +132,7 @@ test('a request naming another host is refused (DNS rebinding)', async () => {
 });
 
 test('a path that climbs out is refused', async () => {
-  for (const p of ['/api/charter/../../etc/passwd', '/api/charter/%2e%2e/info', '/../index.html']) {
+  for (const p of ['/api/charter/../../etc/passwd', '/api/charter/%2e%2e/info', '/../index.html', '/api/charter/packs%2Ffoundation', '/api/charter/packs%5cfoundation']) {
     const res = await request('GET', p);
     assert.equal(res.status, 400, p);
   }
@@ -175,4 +177,32 @@ test('configuration refuses a non-loopback listen address or Charter URL', () =>
   assert.throws(() => loadConfig({ PACK_COMPOSER_HOST: '0.0.0.0' }), /loopback/);
   assert.throws(() => loadConfig({ CHARTER_URL: 'http://charter.example:8080' }), /loopback/);
   assert.throws(() => loadConfig({ CHARTER_URL: 'https://127.0.0.1:8080' }), /http URL/);
+});
+
+test('an answer Charter cuts off mid-body ends the page request instead of hanging', async () => {
+  const broken = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.write('{"a":');
+    setTimeout(() => res.socket.destroy(), 20);
+  });
+  await new Promise((r) => broken.listen(0, '127.0.0.1', r));
+  const h = await startHost(
+    loadConfig({ PACK_COMPOSER_PORT: '0', CHARTER_URL: `http://127.0.0.1:${broken.address().port}`, CHARTER_TOKEN: 't', PACK_COMPOSER_STATIC: staticDir }),
+  );
+  try {
+    const outcome = await new Promise((resolve) => {
+      const timer = setTimeout(() => resolve('hung'), 2000);
+      const req = http.get({ host: '127.0.0.1', port: h.port, path: '/api/charter/offering', headers: { host: `127.0.0.1:${h.port}` } }, (res) => {
+        res.on('data', () => {});
+        res.on('end', () => { clearTimeout(timer); resolve('ended'); });
+        res.on('error', () => { clearTimeout(timer); resolve('cut'); });
+        res.on('aborted', () => { clearTimeout(timer); resolve('cut'); });
+      });
+      req.on('error', () => { clearTimeout(timer); resolve('cut'); });
+    });
+    assert.equal(outcome, 'cut');
+  } finally {
+    await h.close();
+    await new Promise((r) => broken.close(r));
+  }
 });
