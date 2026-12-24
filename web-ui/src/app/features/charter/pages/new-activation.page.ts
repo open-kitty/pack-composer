@@ -44,7 +44,7 @@ import { NewActivationState } from '../state';
         submitLabel="Create activation"
         [allowUnchanged]="true"
         [disabled]="state.busy()"
-        (submit)="create($event)"
+        (choose)="create($event)"
       />
     </app-charter-view-frame>
 

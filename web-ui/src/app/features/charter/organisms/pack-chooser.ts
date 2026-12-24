@@ -27,7 +27,7 @@ import type { OfferingPack } from '../data-access/charter.models';
       }
     </fieldset>
     <div class="mt-3 flex items-center gap-2">
-      <button hlmBtn size="sm" type="button" [disabled]="disabled() || !changed()" (click)="submit.emit(ordered())">{{ submitLabel() }}</button>
+      <button hlmBtn size="sm" type="button" [disabled]="disabled() || !changed()" (click)="choose.emit(ordered())">{{ submitLabel() }}</button>
       @if (changed()) {
         <span class="text-muted-foreground text-xs">{{ ordered().length }} pack(s) chosen</span>
       }
@@ -42,7 +42,8 @@ export class PackChooser {
   readonly disabled = input(false);
   /** Whether an unchanged choice may be submitted (for a create). */
   readonly allowUnchanged = input(false);
-  readonly submit = output<string[]>();
+  /** The packs chosen, in order. Not named `submit`: a native submit event would reach that binding too. */
+  readonly choose = output<string[]>();
 
   protected readonly chosen = linkedSignal(() => new Set(this.initial()));
   /** The chosen packs: those already in the document first, in its order, then the others in Charter's order. */

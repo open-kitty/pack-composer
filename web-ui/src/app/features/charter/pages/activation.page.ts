@@ -64,12 +64,14 @@ import { ActivationState, type ActivationIntent } from '../state';
       (confirmed)="act({ type: 'delete' })"
     />
 
-    @if (state.busy()) {
-      <p class="text-muted-foreground text-sm" role="status">Asking Charter…</p>
-    }
-    @if (state.outcome(); as outcome) {
-      <app-write-outcome [outcome]="outcome" (reread)="rereadAfterStale()" (dismiss)="state.outcome.set(null)" />
-    }
+    <div aria-live="polite" aria-atomic="false">
+      @if (state.busy()) {
+        <p class="text-muted-foreground text-sm">Asking Charter…</p>
+      }
+      @if (state.outcome(); as outcome) {
+        <app-write-outcome [outcome]="outcome" (reread)="rereadAfterStale()" (dismiss)="state.outcome.set(null)" />
+      }
+    </div>
 
     @if (state.summaryEntries().length) {
       <ul class="flex flex-wrap gap-2" role="list" aria-label="Charter's summary of the effective set">
@@ -156,7 +158,7 @@ import { ActivationState, type ActivationIntent } from '../state';
                 legend="Build on"
                 submitLabel="Save packs"
                 [disabled]="!state.canWrite()"
-                (submit)="act({ type: 'setPacks', packIds: $event })"
+                (choose)="act({ type: 'setPacks', packIds: $event })"
               />
             </app-charter-view-frame>
           </section>

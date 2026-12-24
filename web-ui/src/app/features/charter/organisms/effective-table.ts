@@ -62,14 +62,14 @@ export type ArtifactIntent = { type: 'select' | 'unselect' | 'exclude' | 'reacti
                 @let key = a.kind + '/' + a.artifactId;
                 <td hlmTd class="whitespace-nowrap text-right">
                   @if (selected().has(key)) {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" (click)="intent.emit({ type: 'unselect', kind: a.kind, artifactId: a.artifactId })">Unselect</button>
+                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Unselect ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'unselect', kind: a.kind, artifactId: a.artifactId })">Unselect</button>
                   } @else {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" (click)="intent.emit({ type: 'select', kind: a.kind, artifactId: a.artifactId })">Select</button>
+                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Select ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'select', kind: a.kind, artifactId: a.artifactId })">Select</button>
                   }
                   @if (excluded().has(key)) {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" (click)="intent.emit({ type: 'reactivate', kind: a.kind, artifactId: a.artifactId })">Reactivate</button>
+                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Reactivate ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'reactivate', kind: a.kind, artifactId: a.artifactId })">Reactivate</button>
                   } @else {
-                    <button type="button" [class]="actionClass" [disabled]="disabled()" (click)="intent.emit({ type: 'exclude', kind: a.kind, artifactId: a.artifactId })">Exclude</button>
+                    <button type="button" [class]="actionClass" [disabled]="disabled()" [attr.aria-label]="'Exclude ' + a.kind + ' ' + a.artifactId" (click)="intent.emit({ type: 'exclude', kind: a.kind, artifactId: a.artifactId })">Exclude</button>
                   }
                 </td>
               }

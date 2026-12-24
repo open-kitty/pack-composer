@@ -13,7 +13,7 @@ import { ProblemView } from './problem-view';
 @Component({
   selector: 'app-write-outcome',
   imports: [HlmButtonImports, ProblemView, StructuredValue],
-  host: { class: 'block', 'aria-live': 'polite' },
+  host: { class: 'block' },
   template: `
     @let o = outcome();
     @switch (o.kind) {
