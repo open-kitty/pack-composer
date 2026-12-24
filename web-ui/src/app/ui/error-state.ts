@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleAlert, lucideRefreshCw } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -9,7 +9,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
  */
 @Component({
   selector: 'app-error-state',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, HlmButtonImports],
   providers: [provideIcons({ lucideCircleAlert, lucideRefreshCw })],
   host: {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
 import type { RendererObject, Tokens } from 'marked';
@@ -155,7 +155,6 @@ export function renderMarkdown(raw: string): string {
 /** Markdown text in, sanitised HTML out; renders nothing for empty text. */
 @Component({
   selector: 'app-markdown-content',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     @if (html(); as html) {
