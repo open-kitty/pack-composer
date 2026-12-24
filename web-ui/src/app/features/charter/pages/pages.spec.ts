@@ -56,6 +56,35 @@ describe('ActivationPage', () => {
     expect(rows[0]).toContain('DIRECTIVE_001');
     expect(rows[0]).toContain('selected');
     expect(rows[1]).toContain('locked');
-    expect(port.calls.some((c) => c.method === 'effectiveArtifacts')).toBe(true);
+    // Charter pages the effective list (pageInfo): the next page is offered.
+    const more = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Load more');
+    expect(more).toBeTruthy();
+  });
+});
+
+describe('ActivationPage filters', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('keeps the chosen state when the activation is read again', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: new FixtureCharterPort() }],
+    });
+    const fixture = TestBed.createComponent(ActivationPage);
+    fixture.componentRef.setInput('activationId', 'my-project');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const stateSelect = () => el.querySelectorAll('select')[1] as HTMLSelectElement;
+    stateSelect().value = 'active';
+    stateSelect().dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Read again') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(stateSelect().value).toBe('active');
   });
 });

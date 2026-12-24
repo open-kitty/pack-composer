@@ -37,6 +37,9 @@ import { ProblemView } from './problem-view';
         }
       }
       @default {
+        @if (v.refreshing) {
+          <p class="text-muted-foreground mb-1 text-xs" role="status">Reading Charter again…</p>
+        }
         <ng-content />
       }
     }

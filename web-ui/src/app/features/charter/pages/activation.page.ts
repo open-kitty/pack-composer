@@ -70,7 +70,7 @@ import { ActivationState } from '../state';
             <select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.kind()" (change)="state.kind.set($any($event.target).value)">
               <option value="">every kind</option>
               @for (k of state.activatableKinds(); track k) {
-                <option [value]="k">{{ k }}</option>
+                <option [value]="k" [selected]="k === state.kind()">{{ k }}</option>
               }
             </select>
           </label>
@@ -79,7 +79,7 @@ import { ActivationState } from '../state';
             <select class="border-input bg-background rounded-md border px-2 py-1 text-sm" [value]="state.state()" (change)="state.state.set($any($event.target).value)">
               <option value="">every state</option>
               @for (e of state.summaryEntries(); track e[0]) {
-                <option [value]="e[0]">{{ e[0] }}</option>
+                <option [value]="e[0]" [selected]="e[0] === state.state()">{{ e[0] }}</option>
               }
             </select>
           </label>

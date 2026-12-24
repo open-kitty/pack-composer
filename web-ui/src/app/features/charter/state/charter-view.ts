@@ -15,6 +15,8 @@ export interface CharterView<T> {
   /** Why it is unavailable, and who could not answer. */
   readonly reason?: string;
   readonly source?: 'host' | 'charter' | 'network';
+  /** True while the same read is being made again; the data shown is the previous answer. */
+  readonly refreshing?: boolean;
 }
 
 /** Maps a port result onto a view state. */
@@ -42,7 +44,8 @@ export interface CharterResource<T> {
 /**
  * A read from Charter as a signal. The loader is re-run whenever `params`
  * changes; `undefined` params mean "nothing to read yet". The previous answer
- * is not shown while a new one loads, so the page never mixes revisions.
+ * is not shown while a read for other params loads. Reading the same params
+ * again keeps the previous answer, marked as refreshing, until the new one is in.
  */
 export function charterResource<P, T>(options: {
   params: () => P | undefined;
@@ -54,6 +57,11 @@ export function charterResource<P, T>(options: {
     loader: ({ params }) => options.load(params as P),
   });
   const view = computed<CharterView<T>>(() => {
+    if (res.status() === 'reloading' && res.hasValue()) {
+      // The same read again (after a write, or "Read again"): keep showing the
+      // previous answer, marked as refreshing, so the section and its focus stay.
+      return { ...viewOf(res.value(), options.isEmpty), refreshing: true };
+    }
     if (res.isLoading()) return { status: 'loading' };
     if (res.status() === 'error') {
       // A port never throws; reaching here is a fault in this interface.

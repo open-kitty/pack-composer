@@ -52,7 +52,7 @@ import { PackState } from '../state';
           >
             <option value="">every kind</option>
             @for (k of state.artifactKinds(); track k) {
-              <option [value]="k">{{ k }}</option>
+              <option [value]="k" [selected]="k === state.kind()">{{ k }}</option>
             }
           </select>
         </label>
