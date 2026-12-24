@@ -227,7 +227,8 @@ export interface EffectiveArtifactPage {
   governanceFingerprint: string;
   summary?: EffectiveSummary;
   items: EffectiveArtifact[];
-  page?: PageInfo;
+  /** The effective list names its paging pageInfo (a pack's artefact list names it page). */
+  pageInfo?: PageInfo;
   _links?: Links;
 }
 

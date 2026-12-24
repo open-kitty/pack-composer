@@ -92,12 +92,18 @@ export class CharterHttpAdapter extends CharterPort {
 
     const hostCode = response.headers.get('x-pack-composer-host');
     let body: unknown = null;
-    const text = await response.text().catch(() => '');
+    let unreadable: string | null = null;
+    let text = '';
+    try {
+      text = await response.text();
+    } catch (error) {
+      unreadable = `the answer was cut off: ${error instanceof Error ? error.message : String(error)}`;
+    }
     if (text) {
       try {
         body = JSON.parse(text);
       } catch {
-        body = null;
+        unreadable = 'the answer is not JSON';
       }
     }
 
@@ -114,6 +120,10 @@ export class CharterHttpAdapter extends CharterPort {
     }
 
     if (response.ok) {
+      if (unreadable !== null || (body === null && response.status !== 204)) {
+        // An answer that cannot be read is not an empty one.
+        return unavailable('charter', `Charter answered ${response.status}, but ${unreadable ?? 'the answer is empty'}.`);
+      }
       return ok(body as T, response.status, response.headers.get('etag') ?? undefined);
     }
     if (isProblem(body)) {

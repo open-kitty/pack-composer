@@ -54,6 +54,7 @@ export const FIXTURES = {
     revision: 'sha256:aaa',
     governanceFingerprint: 'sha256:fff',
     summary: { active: 1, inactive: 1 },
+    pageInfo: { hasNextPage: true, nextPageCursor: 'c1', pageSize: 2 },
     items: [
       { kind: 'directive', artifactId: 'DIRECTIVE_001', packId: 'foundation', state: 'active', reason: 'selected', required: false, policy: 'open', enforcement: 'required' },
       { kind: 'agent_profile', artifactId: 'generic-agent', packId: 'foundation', state: 'active', reason: 'locked', required: true, policy: 'locked' },

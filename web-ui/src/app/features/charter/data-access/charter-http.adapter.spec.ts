@@ -71,6 +71,14 @@ describe('CharterHttpAdapter', () => {
     expect(await adapter.info()).toMatchObject({ kind: 'unavailable', source: 'network' });
   });
 
+  it('reports an answer that cannot be read as unavailable, never as an empty success', async () => {
+    const cut = { ok: true, status: 200, headers: new Headers(), text: () => Promise.reject(new TypeError('terminated')) } as unknown as Response;
+    expect(await adapterAnswering(async () => cut).adapter.offering()).toMatchObject({ kind: 'unavailable', source: 'charter' });
+    TestBed.resetTestingModule();
+    const notJson = new Response('<html>', { status: 200 });
+    expect(await adapterAnswering(async () => notJson).adapter.offering()).toMatchObject({ kind: 'unavailable', source: 'charter' });
+  });
+
   it("carries the host's own refusal as a refusal", async () => {
     const { adapter } = adapterAnswering(async () =>
       respond(405, { title: 'Operation not offered by this host', status: 405, code: 'host_operation_not_offered' }, { 'x-pack-composer-host': 'host_operation_not_offered' }),
