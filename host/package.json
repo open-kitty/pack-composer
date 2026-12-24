@@ -1,0 +1,14 @@
+{
+  "name": "pack-composer-host",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The stateless, loopback-only host that serves Pack Composer and forwards its requests to a local Charter.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

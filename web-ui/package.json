@@ -28,7 +28,6 @@
     "embla-carousel-angular": "^22.0.0",
     "marked": "^18.0.9",
     "ngx-scrollbar": "^19.1.5",
-    "pocketbase": "^0.27.1",
     "rxjs": "~7.8.0",
     "tailwind-merge": "^3.5.0",
     "tslib": "^2.3.0"
