@@ -116,4 +116,13 @@ describe('CharterHttpAdapter writes', () => {
     expect(calls[1].init?.method).toBe('POST');
     expect(calls[1].url).toBe('/api/charter/activations');
   });
+
+  it('names the precondition of a registration', async () => {
+    const { adapter, calls } = adapterAnswering(async () => respond(202, { registrationId: 'R', state: 'pending' }));
+    await adapter.registerFromArchive('p', new Blob(['x']), 'application/gzip', true, { ifMatch: '"sha256:r"' });
+    await adapter.registerFromSource({ kind: 'git', packId: 'q', url: 'https://h/r.git', ref: 'refs/heads/main' }, false, { ifNoneMatch: '*' });
+    expect(calls[0].url).toBe('/api/charter/packs/p?dryRun=true');
+    expect((calls[0].init?.headers as Record<string, string>)['if-match']).toBe('"sha256:r"');
+    expect((calls[1].init?.headers as Record<string, string>)['if-none-match']).toBe('*');
+  });
 });

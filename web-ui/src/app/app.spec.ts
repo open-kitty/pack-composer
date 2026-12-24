@@ -50,7 +50,7 @@ describe('App', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Pack Composer');
     const links = Array.from(el.querySelectorAll('nav[aria-label="Primary"] a')).map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Connection', 'Offering', 'Activations']);
+    expect(links).toEqual(['Connection', 'Offering', 'Activations', 'Register']);
     expect(el.querySelector('button[aria-label="Theme selector"]')).toBeTruthy();
     expect(el.textContent).toContain('Charter 0.2.0-rc.10');
   });

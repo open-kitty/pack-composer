@@ -7,3 +7,4 @@ export * from './pack.state';
 export * from './paged-list';
 export * from './activation-editor';
 export * from './new-activation.state';
+export * from './registration.state';

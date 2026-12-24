@@ -4,9 +4,11 @@ import { stat } from 'node:fs/promises';
 import path from 'node:path';
 
 import { matchOperation } from './operations.mjs';
+import { readOpenPacksIndex } from './open-packs-index.mjs';
 
 export const CHARTER_PREFIX = '/api/charter';
 export const HOST_INFO_PATH = '/host/info';
+export const INDEX_PATH = '/host/open-packs-index';
 export const INTENT_HEADER = 'x-pack-composer-intent';
 
 /** Request headers the host passes on to Charter. Nothing a browser adds goes further. */
@@ -106,7 +108,7 @@ function writeIsFromOwnPage(req) {
 /**
  * Creates the host's request handler.
  * @param {import('./config.mjs').HostConfig} config
- * @param {{ port: () => number }} runtime the port actually listened on
+ * @param {{ port: () => number, fetch?: typeof fetch }} runtime the port actually listened on, and the fetch used for the index
  */
 export function createHandler(config, runtime) {
   return async function handle(req, res) {
@@ -139,8 +141,20 @@ export function createHandler(config, runtime) {
           charterUrl: config.charterUrl.origin,
           tokenConfigured: config.token !== null,
           tokenSource: config.tokenSource,
+          openPacksIndex: config.index.kind === 'file' ? 'a local file' : config.index.location,
         }),
       );
+      return;
+    }
+
+    if (url.pathname === INDEX_PATH && req.method === 'GET') {
+      const answer = await readOpenPacksIndex(config.index, runtime.fetch ?? fetch);
+      if (!answer.ok) {
+        hostProblem(res, answer.status, answer.code, 'Open Packs index unavailable', answer.detail);
+        return;
+      }
+      res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(answer.body));
       return;
     }
 
@@ -317,11 +331,12 @@ async function serveStatic(config, req, res, url) {
 /**
  * Starts the host. Resolves once it listens.
  * @param {import('./config.mjs').HostConfig} config
+ * @param {{ fetch?: typeof fetch }} [options]
  * @returns {Promise<{ server: http.Server, port: number, close: () => Promise<void> }>}
  */
-export function startHost(config) {
+export function startHost(config, options = {}) {
   let actualPort = config.port;
-  const server = http.createServer(createHandler(config, { port: () => actualPort }));
+  const server = http.createServer(createHandler(config, { port: () => actualPort, fetch: options.fetch }));
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(config.port, config.listenHost, () => {
