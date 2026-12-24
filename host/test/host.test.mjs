@@ -179,7 +179,7 @@ test('configuration refuses a non-loopback listen address or Charter URL', () =>
   assert.throws(() => loadConfig({ CHARTER_URL: 'https://127.0.0.1:8080' }), /http URL/);
 });
 
-test('an answer Charter cuts off mid-body ends the page request instead of hanging', async () => {
+test('an answer Charter cuts off mid-body ends the page request instead of hanging', { timeout: 5000 }, async () => {
   const broken = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.write('{"a":');
@@ -202,6 +202,10 @@ test('an answer Charter cuts off mid-body ends the page request instead of hangi
     });
     assert.equal(outcome, 'cut');
   } finally {
+    // Close every connection first, so a regression fails on the assertion
+    // instead of leaving close() waiting on the request it left open.
+    h.server.closeAllConnections();
+    broken.closeAllConnections();
     await h.close();
     await new Promise((r) => broken.close(r));
   }
