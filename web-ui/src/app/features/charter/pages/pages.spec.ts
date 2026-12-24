@@ -1,4 +1,4 @@
-import type { Type } from '@angular/core';
+import { ApplicationRef, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
@@ -86,5 +86,51 @@ describe('ActivationPage filters', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(stateSelect().value).toBe('active');
+  });
+});
+
+describe('ActivationPage, administering', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('selects with the ETag it read, then reads the activation again', async () => {
+    const port = new FixtureCharterPort();
+    const el = await render(ActivationPage, port, { activationId: 'my-project' });
+    const before = port.calls.filter((c) => c.method === 'activation').length;
+    const row = Array.from(el.querySelectorAll('app-effective-table tbody tr')).find((r) => r.textContent?.includes('generic-agent'))!;
+    (Array.from(row.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Select') as HTMLButtonElement).click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    const select = port.calls.find((c) => c.method === 'selectArtifact');
+    expect(select?.args).toEqual(['my-project', 'agent_profile', 'generic-agent', '"sha256:etag"', undefined]);
+    expect(port.calls.filter((c) => c.method === 'activation').length).toBeGreaterThan(before);
+  });
+
+  it('reads the activation again when the answer to a write never came', async () => {
+    const port = new FixtureCharterPort({ excludeArtifact: unavailable('charter', 'socket hang up') });
+    const el = await render(ActivationPage, port, { activationId: 'my-project' });
+    const before = port.calls.filter((c) => c.method === 'activation').length;
+    const row = Array.from(el.querySelectorAll('app-effective-table tbody tr')).find((r) => r.textContent?.includes('generic-agent'))!;
+    (Array.from(row.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Exclude') as HTMLButtonElement).click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(port.calls.filter((c) => c.method === 'activation').length).toBeGreaterThan(before);
+  });
+
+  it('asks the person to read again after a stale revision, and does not retry', async () => {
+    const port = new FixtureCharterPort({
+      unselectArtifact: refused({ title: 'Precondition Failed', status: 412, detail: 'read it again' }),
+    });
+    const fixture = TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
+    }).createComponent(ActivationPage);
+    fixture.componentRef.setInput('activationId', 'my-project');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const row = Array.from(el.querySelectorAll('app-effective-table tbody tr')).find((r) => r.textContent?.includes('DIRECTIVE_001'))!;
+    (Array.from(row.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Unselect') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('The activation changed since this page read it');
+    expect(port.calls.filter((c) => c.method === 'unselectArtifact')).toHaveLength(1);
   });
 });

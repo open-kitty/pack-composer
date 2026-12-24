@@ -5,3 +5,5 @@ export * from './connection.state';
 export * from './offering.state';
 export * from './pack.state';
 export * from './paged-list';
+export * from './activation-editor';
+export * from './new-activation.state';

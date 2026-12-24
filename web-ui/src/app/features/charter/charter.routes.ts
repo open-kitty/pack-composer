@@ -12,6 +12,11 @@ export const CHARTER_ROUTES: Routes = [
   },
   { path: 'activations', title: 'Activations', loadComponent: () => import('./pages/activations.page').then((m) => m.ActivationsPage) },
   {
+    path: 'activations/new',
+    title: 'New activation',
+    loadComponent: () => import('./pages/new-activation.page').then((m) => m.NewActivationPage),
+  },
+  {
     path: 'activations/:activationId',
     title: 'Activation',
     loadComponent: () => import('./pages/activation.page').then((m) => m.ActivationPage),

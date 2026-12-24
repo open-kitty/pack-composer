@@ -1,6 +1,10 @@
 import { CharterPort, type EffectiveQuery, type HostInfo } from '../data-access/charter-port';
 import type {
   Activation,
+  ActivationChange,
+  ActivationConfig,
+  PresetOptions,
+  SelectionOptions,
   ActivationList,
   ActivationPackList,
   ApiRoot,
@@ -147,5 +151,33 @@ export class FixtureCharterPort extends CharterPort {
   }
   override skipped(activationId: string) {
     return this.answer<SkippedReport>('skipped', [activationId], ok({ activationId, revision: 'r', governanceFingerprint: 'g', report: { skippedByScope: [], staleIds: ['x'] } }));
+  }
+
+  private change(method: keyof CharterPort, args: unknown[], change: string, kind = 'directive', artifactId = 'DIRECTIVE_001') {
+    return this.answer<ActivationChange>(method, args, ok({ revision: 'sha256:bbb', applied: [{ kind, artifactId, change }], cleared: [], skipped: {}, warnings: [] }));
+  }
+  override createActivation(config: ActivationConfig, activationId?: string) {
+    return this.answer<Activation>('createActivation', [config, activationId], ok({ activationId: activationId ?? '01MINTED', revision: 'sha256:new', config }, 201));
+  }
+  override replaceActivation(activationId: string, config: ActivationConfig, ifMatch: string) {
+    return this.answer<Activation>('replaceActivation', [activationId, config, ifMatch], ok({ activationId, revision: 'sha256:rep', config }));
+  }
+  override deleteActivation(activationId: string, ifMatch: string) {
+    return this.answer<null>('deleteActivation', [activationId, ifMatch], ok(null, 204));
+  }
+  override selectArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string, options?: SelectionOptions) {
+    return this.change('selectArtifact', [activationId, kind, artifactId, ifMatch, options], 'added', kind, artifactId);
+  }
+  override unselectArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {
+    return this.change('unselectArtifact', [activationId, kind, artifactId, ifMatch], 'removed', kind, artifactId);
+  }
+  override excludeArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {
+    return this.change('excludeArtifact', [activationId, kind, artifactId, ifMatch], 'deactivated', kind, artifactId);
+  }
+  override reactivateArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {
+    return this.change('reactivateArtifact', [activationId, kind, artifactId, ifMatch], 'reactivated', kind, artifactId);
+  }
+  override applyPreset(activationId: string, presetId: string, ifMatch: string, options?: PresetOptions) {
+    return this.change('applyPreset', [activationId, presetId, ifMatch, options], 'added');
   }
 }

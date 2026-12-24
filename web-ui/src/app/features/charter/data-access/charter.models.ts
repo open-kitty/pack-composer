@@ -256,3 +256,33 @@ export interface SkippedReport {
 export interface ActivationPackList {
   packs: OfferingPack[];
 }
+
+/** One change a write made, as Charter reports it. */
+export interface AppliedChange {
+  kind: string;
+  artifactId: string;
+  change: string;
+  [member: string]: unknown;
+}
+
+/** What a per-artefact write or a preset changed (ActivationChange). */
+export interface ActivationChange {
+  revision: string;
+  applied: AppliedChange[];
+  cleared?: AppliedChange[];
+  skipped?: Record<string, unknown[]>;
+  droppedPins?: unknown[];
+  warnings?: unknown[];
+  _links?: Links;
+}
+
+export interface SelectionOptions {
+  /** The kinds the selection cascades into; absent means no cascade. */
+  cascade?: string[];
+  includeDeactivated?: boolean;
+}
+
+export interface PresetOptions {
+  force?: boolean;
+  replace?: boolean;
+}

@@ -1,16 +1,20 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
-import { AppBreadcrumb, StructuredValue } from '../../../ui';
+import { AppBreadcrumb, ConfirmDialog, StructuredValue } from '../../../ui';
 import {
   CharterViewFrame,
   EffectiveTable,
   OfferingTable,
+  PackChooser,
+  PresetApply,
   SkippedReportView,
   TensionsReportView,
+  WriteOutcomeView,
 } from '../organisms';
-import { ActivationState } from '../state';
+import { ActivationState, type ActivationIntent } from '../state';
 
 /** One activation: what is in force under it and why, its packs, tensions, skips and stored document. */
 @Component({
@@ -18,6 +22,10 @@ import { ActivationState } from '../state';
   imports: [
     AppBreadcrumb,
     CharterViewFrame,
+    ConfirmDialog,
+    PackChooser,
+    PresetApply,
+    WriteOutcomeView,
     EffectiveTable,
     OfferingTable,
     SkippedReportView,
@@ -41,8 +49,29 @@ import { ActivationState } from '../state';
           </dl>
         }
       </div>
-      <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
+      <div class="flex gap-2">
+        <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
+        <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="!state.canWrite()" (click)="confirmDelete.set(true)">Delete</button>
+      </div>
     </header>
+
+    <app-confirm-dialog
+      [(open)]="confirmDelete"
+      [title]="'Delete activation ' + activationId() + '?'"
+      description="Charter removes the stored activation at the revision this page read. Nothing else changes."
+      confirmLabel="Delete"
+      confirmVariant="destructive"
+      (confirmed)="act({ type: 'delete' })"
+    />
+
+    <div aria-live="polite" aria-atomic="false">
+      @if (state.busy()) {
+        <p class="text-muted-foreground text-sm">Asking Charter…</p>
+      }
+      @if (state.outcome(); as outcome) {
+        <app-write-outcome [outcome]="outcome" (reread)="rereadAfterStale()" (dismiss)="state.outcome.set(null)" />
+      }
+    </div>
 
     @if (state.summaryEntries().length) {
       <ul class="flex flex-wrap gap-2" role="list" aria-label="Charter's summary of the effective set">
@@ -58,6 +87,7 @@ import { ActivationState } from '../state';
       <hlm-tabs-list aria-label="Activation sections" class="justify-start">
         <button type="button" hlmTabsTrigger="effective">Effective</button>
         <button type="button" hlmTabsTrigger="packs">Packs</button>
+        <button type="button" hlmTabsTrigger="presets">Presets</button>
         <button type="button" hlmTabsTrigger="tensions">Tensions</button>
         <button type="button" hlmTabsTrigger="skipped">Skipped</button>
         <button type="button" hlmTabsTrigger="document">Document</button>
@@ -90,7 +120,15 @@ import { ActivationState } from '../state';
           refusedContext="Charter refused to read the effective set"
           (retry)="state.effective.reload()"
         >
-          <app-effective-table [activationId]="activationId()" [items]="state.effective.view().data ?? []" />
+          <app-effective-table
+            [activationId]="activationId()"
+            [items]="state.effective.view().data ?? []"
+            [editable]="state.etag() !== null"
+            [disabled]="!state.canWrite()"
+            [selected]="state.selectedKeys()"
+            [excluded]="state.excludedKeys()"
+            (intent)="act($event)"
+          />
           @if (state.effective.moreView(); as more) {
             <app-charter-view-frame class="mt-2" [view]="more" (retry)="state.effective.loadMore()" />
           }
@@ -100,10 +138,43 @@ import { ActivationState } from '../state';
         </app-charter-view-frame>
       </div>
 
-      <div hlmTabsContent="packs" class="mt-4">
-        <p class="text-muted-foreground mb-2 text-sm">The packs of this activation's closure, as Charter lists them.</p>
-        <app-charter-view-frame [view]="state.packs.view()" emptyMessage="This activation's closure holds no pack." (retry)="state.packs.reload()">
-          <app-offering-table [packs]="state.packs.view().data?.packs ?? []" />
+      <div hlmTabsContent="packs" class="mt-4 flex flex-col gap-6">
+        <section aria-labelledby="closure-heading">
+          <h2 id="closure-heading" class="mb-2 text-sm font-semibold">The closure, as Charter lists it</h2>
+          <app-charter-view-frame [view]="state.packs.view()" emptyMessage="This activation's closure holds no pack." (retry)="state.packs.reload()">
+            <app-offering-table [packs]="state.packs.view().data?.packs ?? []" />
+          </app-charter-view-frame>
+        </section>
+        @if (state.activation.view().data) {
+          <section aria-labelledby="roots-heading">
+            <h2 id="roots-heading" class="mb-2 text-sm font-semibold">The packs it builds on</h2>
+            <p class="text-muted-foreground mb-2 text-xs">
+              Changing these replaces the activation's document with the same document over other packs. It needs a token with activation:compose.
+            </p>
+            <app-charter-view-frame [view]="state.offering.view()" (retry)="state.offering.reload()">
+              <app-pack-chooser
+                [packs]="state.offering.view().data?.packs ?? []"
+                [initial]="state.rootPackIds()"
+                legend="Build on"
+                submitLabel="Save packs"
+                [disabled]="!state.canWrite()"
+                (choose)="act({ type: 'setPacks', packIds: $event })"
+              />
+            </app-charter-view-frame>
+          </section>
+        }
+      </div>
+
+      <div hlmTabsContent="presets" class="mt-4">
+        <p class="text-muted-foreground mb-3 text-sm">
+          A preset adds its members to what the activation selects. Which preset suits is the pack authors' call; Charter applies what you choose.
+        </p>
+        <app-charter-view-frame [view]="state.presets.view()" emptyMessage="No pack of this activation declares a preset." (retry)="state.presets.reload()">
+          <app-preset-apply
+            [groups]="state.presets.view().data ?? []"
+            [disabled]="!state.canWrite()"
+            (apply)="act({ type: 'applyPreset', presetId: $event.presetId, force: $event.force, replace: $event.replace })"
+          />
         </app-charter-view-frame>
       </div>
 
@@ -135,8 +206,22 @@ import { ActivationState } from '../state';
 export class ActivationPage {
   readonly activationId = input.required<string>();
   protected readonly state = inject(ActivationState);
+  private readonly router = inject(Router);
+  protected readonly confirmDelete = signal(false);
 
   constructor() {
     effect(() => this.state.select(this.activationId()));
+  }
+
+  protected async act(intent: ActivationIntent): Promise<void> {
+    const outcome = await this.state.perform(intent);
+    if (outcome?.kind === 'changed' && outcome.deleted) {
+      await this.router.navigate(['/activations']);
+    }
+  }
+
+  protected rereadAfterStale(): void {
+    this.state.outcome.set(null);
+    this.state.reloadAll();
   }
 }

@@ -1,5 +1,9 @@
 import type {
   Activation,
+  ActivationChange,
+  ActivationConfig,
+  PresetOptions,
+  SelectionOptions,
   ActivationList,
   ActivationPackList,
   ApiRoot,
@@ -64,6 +68,20 @@ export abstract class CharterPort {
   abstract effectiveBody(activationId: string, kind: string, artifactId: string): Promise<Result<ArtifactEnvelope>>;
   abstract tensions(activationId: string): Promise<Result<TensionsReport>>;
   abstract skipped(activationId: string): Promise<Result<SkippedReport>>;
+
+  // Activation administration (slice S3). Every write but a create names the
+  // revision it was read at (If-Match); Charter refuses a stale one (412) and
+  // the port never retries.
+
+  /** Creates an activation: under the id given (refused if it exists), or under an id Charter mints. */
+  abstract createActivation(config: ActivationConfig, activationId?: string): Promise<Result<Activation>>;
+  abstract replaceActivation(activationId: string, config: ActivationConfig, ifMatch: string): Promise<Result<Activation>>;
+  abstract deleteActivation(activationId: string, ifMatch: string): Promise<Result<null>>;
+  abstract selectArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string, options?: SelectionOptions): Promise<Result<ActivationChange>>;
+  abstract unselectArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string): Promise<Result<ActivationChange>>;
+  abstract excludeArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string): Promise<Result<ActivationChange>>;
+  abstract reactivateArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string): Promise<Result<ActivationChange>>;
+  abstract applyPreset(activationId: string, presetId: string, ifMatch: string, options?: PresetOptions): Promise<Result<ActivationChange>>;
 
   /** The contract version the last answer from Charter named, if any. */
   abstract lastContractVersion(): string | null;

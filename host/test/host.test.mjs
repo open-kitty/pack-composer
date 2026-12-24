@@ -111,7 +111,7 @@ test('a write the interface does not offer is refused before Charter sees it', a
   for (const [method, p] of [
     ['DELETE', '/api/charter/packs/foundation'],
     ['PUT', '/api/charter/packs/foundation/artifacts/directive/D1'],
-    ['POST', '/api/charter/activations'],
+    ['PUT', '/api/charter/packs/foundation/relationships'],
   ]) {
     const res = await request(method, p, {
       origin: `http://127.0.0.1:${host.port}`,
@@ -209,4 +209,40 @@ test('an answer Charter cuts off mid-body ends the page request instead of hangi
     await h.close();
     await new Promise((r) => broken.close(r));
   }
+});
+
+test('an offered write from the page is forwarded with its precondition', async () => {
+  seen.length = 0;
+  const res = await request(
+    'PUT',
+    '/api/charter/activations/a/selections/directive/D1',
+    {
+      origin: `http://127.0.0.1:${host.port}`,
+      'sec-fetch-site': 'same-origin',
+      'x-pack-composer-intent': 'write',
+      'if-match': '"sha256:abc"',
+      'content-type': 'application/json',
+    },
+    '{}',
+  );
+  assert.equal(res.status, 200);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].method, 'PUT');
+  assert.equal(seen[0].headers['if-match'], '"sha256:abc"');
+  assert.equal(seen[0].body, '{}');
+});
+
+test('a write that is not from the page is refused before Charter sees it', async () => {
+  seen.length = 0;
+  const cases = [
+    { name: 'no intent header', headers: { origin: `http://127.0.0.1:${host.port}`, 'sec-fetch-site': 'same-origin' } },
+    { name: 'cross-site', headers: { origin: 'http://evil.example', 'sec-fetch-site': 'cross-site', 'x-pack-composer-intent': 'write' } },
+    { name: 'no browser provenance', headers: { 'x-pack-composer-intent': 'write' } },
+  ];
+  for (const c of cases) {
+    const res = await request('DELETE', '/api/charter/activations/a', c.headers);
+    assert.equal(res.status, 403, c.name);
+    assert.equal(JSON.parse(res.body).code, 'host_write_not_from_page', c.name);
+  }
+  assert.equal(seen.length, 0);
 });

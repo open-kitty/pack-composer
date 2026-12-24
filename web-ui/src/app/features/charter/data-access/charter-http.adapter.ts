@@ -2,6 +2,10 @@ import { InjectionToken, inject, signal } from '@angular/core';
 
 import type {
   Activation,
+  ActivationChange,
+  ActivationConfig,
+  PresetOptions,
+  SelectionOptions,
   ActivationList,
   ActivationPackList,
   ApiRoot,
@@ -26,6 +30,8 @@ import { ok, refused, unavailable, type Result } from './result';
 /** Where the same-origin host forwards Charter's /api/v1 root. */
 export const CHARTER_BASE = '/api/charter';
 export const HOST_INFO_PATH = '/host/info';
+/** The header that marks a request as the page's own write, for the host's write guard. */
+export const INTENT_HEADER = 'x-pack-composer-intent';
 
 /** The fetch the adapter uses; a test substitutes its own. */
 export const FETCH = new InjectionToken<typeof fetch>('FETCH', {
@@ -137,6 +143,47 @@ export class CharterHttpAdapter extends CharterPort {
 
   private get<T>(path: string): Promise<Result<T>> {
     return this.request<T>(CHARTER_BASE + path);
+  }
+
+  /** A write: marked as the page's intent for the host, with its preconditions. */
+  private write<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body: unknown, headers: Record<string, string> = {}): Promise<Result<T>> {
+    const init: RequestInit = {
+      method,
+      headers: {
+        [INTENT_HEADER]: 'write',
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...headers,
+      },
+    };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    return this.request<T>(CHARTER_BASE + path, init);
+  }
+
+  override createActivation(config: ActivationConfig, activationId?: string) {
+    return activationId
+      ? this.write<Activation>('PUT', `/activations/${enc(activationId)}`, config, { 'if-none-match': '*' })
+      : this.write<Activation>('POST', '/activations', config);
+  }
+  override replaceActivation(activationId: string, config: ActivationConfig, ifMatch: string) {
+    return this.write<Activation>('PUT', `/activations/${enc(activationId)}`, config, { 'if-match': ifMatch });
+  }
+  override deleteActivation(activationId: string, ifMatch: string) {
+    return this.write<null>('DELETE', `/activations/${enc(activationId)}`, undefined, { 'if-match': ifMatch });
+  }
+  override selectArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string, options: SelectionOptions = {}) {
+    return this.write<ActivationChange>('PUT', `/activations/${enc(activationId)}/selections/${enc(kind)}/${enc(artifactId)}`, options, { 'if-match': ifMatch });
+  }
+  override unselectArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {
+    return this.write<ActivationChange>('DELETE', `/activations/${enc(activationId)}/selections/${enc(kind)}/${enc(artifactId)}`, undefined, { 'if-match': ifMatch });
+  }
+  override excludeArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {
+    return this.write<ActivationChange>('PUT', `/activations/${enc(activationId)}/exclusions/${enc(kind)}/${enc(artifactId)}`, {}, { 'if-match': ifMatch });
+  }
+  override reactivateArtifact(activationId: string, kind: string, artifactId: string, ifMatch: string) {
+    return this.write<ActivationChange>('DELETE', `/activations/${enc(activationId)}/exclusions/${enc(kind)}/${enc(artifactId)}`, undefined, { 'if-match': ifMatch });
+  }
+  override applyPreset(activationId: string, presetId: string, ifMatch: string, options: PresetOptions = {}) {
+    return this.write<ActivationChange>('PUT', `/activations/${enc(activationId)}/presets/${enc(presetId)}`, options, { 'if-match': ifMatch });
   }
 
   override async hostInfo(): Promise<Result<HostInfo>> {

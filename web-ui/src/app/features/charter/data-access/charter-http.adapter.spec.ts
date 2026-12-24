@@ -92,3 +92,28 @@ describe('CharterHttpAdapter', () => {
     expect(hostPathOf('https://elsewhere.example/api/v1/x')).toBeNull();
   });
 });
+
+describe('CharterHttpAdapter writes', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('marks a write as the page intent and names the revision', async () => {
+    const { adapter, calls } = adapterAnswering(async () => respond(200, { revision: 'r', applied: [] }));
+    await adapter.selectArtifact('a', 'directive', 'D1', '"sha256:1"');
+    const headers = calls[0].init?.headers as Record<string, string>;
+    expect(calls[0].url).toBe('/api/charter/activations/a/selections/directive/D1');
+    expect(calls[0].init?.method).toBe('PUT');
+    expect(headers['x-pack-composer-intent']).toBe('write');
+    expect(headers['if-match']).toBe('"sha256:1"');
+    expect(calls[0].init?.body).toBe('{}');
+  });
+
+  it('creates under a chosen id only if none exists, else lets Charter mint one', async () => {
+    const { adapter, calls } = adapterAnswering(async () => respond(201, { activationId: 'x' }));
+    await adapter.createActivation({ schemaVersion: 2, packs: [{ packId: 'p' }] }, 'mine');
+    await adapter.createActivation({ schemaVersion: 2, packs: [{ packId: 'p' }] });
+    expect(calls[0].init?.method).toBe('PUT');
+    expect((calls[0].init?.headers as Record<string, string>)['if-none-match']).toBe('*');
+    expect(calls[1].init?.method).toBe('POST');
+    expect(calls[1].url).toBe('/api/charter/activations');
+  });
+});
