@@ -1,5 +1,6 @@
 import { CharterPort, type EffectiveQuery, type HostInfo } from '../data-access/charter-port';
 import type {
+  RegistrationPrecondition,
   OpenPacksIndexAnswer,
   PackRegistrationStatus,
   PackSource,
@@ -184,11 +185,11 @@ export class FixtureCharterPort extends CharterPort {
     return this.change('applyPreset', [activationId, presetId, ifMatch, options], 'added');
   }
 
-  override registerFromSource(source: PackSource, dryRun: boolean) {
-    return this.answer<PackRegistrationStatus>('registerFromSource', [source, dryRun], ok({ registrationId: 'R1', state: 'pending', packId: source.packId, acceptedAt: 't' }, 202));
+  override registerFromSource(source: PackSource, dryRun: boolean, precondition: RegistrationPrecondition) {
+    return this.answer<PackRegistrationStatus>('registerFromSource', [source, dryRun, precondition], ok({ registrationId: 'R1', state: 'pending', packId: source.packId, acceptedAt: 't' }, 202));
   }
-  override registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean) {
-    return this.answer<PackRegistrationStatus>('registerFromArchive', [packId, archive, contentType, dryRun], ok({ registrationId: 'R1', state: 'pending', packId, acceptedAt: 't' }, 202));
+  override registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean, precondition: RegistrationPrecondition) {
+    return this.answer<PackRegistrationStatus>('registerFromArchive', [packId, archive, contentType, dryRun, precondition], ok({ registrationId: 'R1', state: 'pending', packId, acceptedAt: 't' }, 202));
   }
   override registration(registrationId: string) {
     return this.answer<PackRegistrationStatus>('registration', [registrationId], ok({
@@ -202,7 +203,7 @@ export class FixtureCharterPort extends CharterPort {
       assetBaseUrl: 'https://example.test/download/v0.4.0',
       index: { schema_version: 1, tag: 'v0.4.0', packs: [
         { name: 'foundation', asset: 'foundation-v0.4.0.tar.gz', sha256: 'a'.repeat(64), version: '4.0.0', level: 'built-in', depends_on: [] },
-        { name: 'python', asset: 'python-v0.4.0.tar.gz', sha256: 'b'.repeat(64), version: '3.1.0', level: 'org', depends_on: [{ name: 'foundation', range: '>=4.0,<5' }] },
+        { name: 'rust', asset: 'rust-v0.4.0.tar.gz', sha256: 'b'.repeat(64), version: '2.1.0', level: 'org', depends_on: [{ name: 'foundation', range: '>=4.0,<5' }] },
       ] },
     }));
   }

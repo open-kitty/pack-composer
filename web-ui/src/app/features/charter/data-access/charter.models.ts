@@ -352,3 +352,11 @@ export interface OpenPacksIndexAnswer {
   assetBaseUrl: string | null;
   index: RegistrationIndex;
 }
+
+/**
+ * The precondition a registration names: replace the pack only at the revision
+ * the page read (If-Match), or create it only if Charter holds none under the
+ * id (If-None-Match: *). Without one, Charter's last writer wins on the whole
+ * pack.
+ */
+export type RegistrationPrecondition = { ifMatch: string } | { ifNoneMatch: '*' };

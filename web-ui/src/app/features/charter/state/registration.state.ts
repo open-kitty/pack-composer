@@ -1,10 +1,10 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, concat, from, of, switchMap, takeWhile, timer, map, take } from 'rxjs';
+import { EMPTY, Subject, concat, defer, from, map, of, repeat, scan, switchMap, takeWhile, tap, timer } from 'rxjs';
 
 import { CharterPort } from '../data-access/charter-port';
-import type { PackRegistrationStatus, PackSource } from '../data-access/charter.models';
-import type { Result } from '../data-access/result';
+import type { OfferingPack, PackRegistrationStatus, PackSource, RegistrationPrecondition } from '../data-access/charter.models';
+import { ok, unavailable, type Result } from '../data-access/result';
 import { charterResource } from './charter-view';
 
 /** What the person asks Charter to register. */
@@ -21,14 +21,47 @@ export interface RegistrationInHand {
   readonly result: Result<PackRegistrationStatus> | null;
   /** Whether the page is still following the status. */
   readonly following: boolean;
+  /** Charter refused the request because its copy changed since the page read it (412). */
+  readonly stale?: boolean;
+  /** A word on how following stands, when it is not plain. */
+  readonly note?: string;
+}
+
+/** What Charter holds under one pack id, with the revision the page read for it. */
+export interface HeldPack {
+  readonly pack: OfferingPack;
+  /** The stored revision, from GET /packs/{id}; null when it could not be read. */
+  readonly revision: string | null;
 }
 
 const POLL_MS = 1000;
 const MAX_POLLS = 600;
+/** Status reads in a row that may go unanswered before the page stops following. */
+const MAX_MISSES = 5;
 const TERMINAL = new Set(['succeeded', 'refused']);
 
+/** Whether an answer at acceptance ends the registration in hand. */
 export function isTerminal(result: Result<PackRegistrationStatus>): boolean {
   return result.kind !== 'ok' || TERMINAL.has(result.data.state);
+}
+
+/** Whether a status read ends following: a final state, a refusal, or too many unanswered reads. */
+function endsFollowing(result: Result<PackRegistrationStatus>, misses: number): boolean {
+  if (result.kind === 'ok') return TERMINAL.has(result.data.state);
+  if (result.kind === 'refused') return true;
+  return misses >= MAX_MISSES;
+}
+
+/**
+ * The precondition a registration of this pack id names, from what the page
+ * shows Charter holds: replace only at the revision read, or create only if
+ * none is held. Null when the pack is held but its revision could not be read:
+ * then nothing is sent.
+ */
+export function preconditionFor(packId: string, held: ReadonlyMap<string, HeldPack>): RegistrationPrecondition | null {
+  const h = held.get(packId);
+  if (!h) return { ifNoneMatch: '*' };
+  return h.revision ? { ifMatch: `"${h.revision}"` } : null;
 }
 
 export function registrationLabel(request: RegistrationRequest): string {
@@ -48,7 +81,7 @@ export function registrationLabel(request: RegistrationRequest): string {
 @Injectable()
 export class RegistrationState {
   private readonly port = inject(CharterPort);
-  private readonly requests = new Subject<RegistrationRequest>();
+  private readonly requests = new Subject<{ request: RegistrationRequest; precondition: RegistrationPrecondition }>();
 
   readonly index = charterResource({
     params: () => true,
@@ -57,35 +90,83 @@ export class RegistrationState {
   });
   readonly offering = charterResource({ params: () => true, load: () => this.port.offering() });
 
+  private readonly heldIds = computed(
+    () => {
+      const v = this.offering.view();
+      return v.status === 'ready' || v.status === 'empty' ? (v.data?.packs ?? []).map((p) => p.packId) : undefined;
+    },
+    { equal: (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((id, i) => id === b[i])) },
+  );
+  /** The stored revision of each held pack: what a replacement names in If-Match. */
+  private readonly revisions = charterResource({
+    params: () => this.heldIds(),
+    load: async (ids) => {
+      const packs = await Promise.all(ids.map((id) => this.port.pack(id)));
+      return ok(new Map(ids.map((id, i) => [id, packs[i].kind === 'ok' ? packs[i].data.revision : null])));
+    },
+  });
+
   readonly inHand = signal<RegistrationInHand | null>(null);
   readonly busy = computed(() => this.inHand()?.following ?? false);
+  /** A registration can be sent once what Charter holds is known, and none is being followed. */
+  readonly canSubmit = computed(() => !this.busy() && this.held() !== null);
 
-  /** What Charter holds, by pack id; null while the offering is being read or cannot be. */
-  readonly held = computed(() => {
-    const v = this.offering.view();
-    return v.status === 'ready' || v.status === 'empty' ? new Map((v.data?.packs ?? []).map((p) => [p.packId, p])) : null;
+  /** What Charter holds, by pack id, with the revision read; null while that is not known. */
+  readonly held = computed<ReadonlyMap<string, HeldPack> | null>(() => {
+    const offering = this.offering.view();
+    const revisions = this.revisions.view();
+    if (!(offering.status === 'ready' || offering.status === 'empty') || revisions.status !== 'ready') return null;
+    return new Map(
+      (offering.data?.packs ?? []).map((pack) => [pack.packId, { pack, revision: revisions.data?.get(pack.packId) ?? null }]),
+    );
   });
 
   constructor() {
-    // A stream is warranted here: one request, then a status polled until it
-    // ends; a new request cancels following the previous one.
+    // A stream is warranted here: one request, then the status read one at a
+    // time, a second after each answer, until it ends; a new request cancels
+    // following the previous one.
     this.requests
       .pipe(
-        switchMap((request) => {
+        switchMap(({ request, precondition }) => {
           const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };
-          const accepted$ = from(this.send(request));
-          return accepted$.pipe(
+          return from(this.send(request, precondition)).pipe(
             switchMap((accepted) => {
-              const first = of({ ...base, result: accepted, following: !isTerminal(accepted) });
+              const stale = accepted.kind === 'refused' && accepted.status === 412;
+              const first = of<RegistrationInHand>({ ...base, result: accepted, following: !isTerminal(accepted), stale });
               if (isTerminal(accepted) || accepted.kind !== 'ok') return first;
               const id = accepted.data.registrationId;
-              const polls = timer(POLL_MS, POLL_MS).pipe(
-                take(MAX_POLLS),
-                switchMap(() => from(this.port.registration(id))),
-                takeWhile((r) => !isTerminal(r), true),
-                map((r) => ({ ...base, result: r, following: !isTerminal(r) })),
+              let last: RegistrationInHand | null = { ...base, result: accepted, following: true };
+              const polls = defer(() => timer(POLL_MS).pipe(switchMap(() => from(this.port.registration(id))))).pipe(
+                repeat(MAX_POLLS),
+                scan((acc, result) => ({ result, misses: result.kind === 'unavailable' ? acc.misses + 1 : 0 }), {
+                  result: accepted as Result<PackRegistrationStatus>,
+                  misses: 0,
+                }),
+                takeWhile(({ result, misses }) => !endsFollowing(result, misses), true),
+                map(({ result, misses }): RegistrationInHand => {
+                  const done = endsFollowing(result, misses);
+                  // A status read that goes unanswered is not the end: the job runs on in Charter.
+                  const keep = result.kind === 'unavailable' && !done && last?.result ? last.result : result;
+                  const note =
+                    result.kind === 'unavailable'
+                      ? done
+                        ? `Charter did not answer ${misses} status reads in a row; this page stopped following. The registration may still finish: read the offering.`
+                        : 'Charter did not answer the last status read; still following.'
+                      : undefined;
+                  return { ...base, result: keep, following: !done, note };
+                }),
+                tap((inHand) => (last = inHand)),
               );
-              return concat(first, polls);
+              const giveUp = defer(() =>
+                last?.following
+                  ? of<RegistrationInHand>({
+                      ...last,
+                      following: false,
+                      note: 'This page stopped following after ten minutes; the registration may still finish. Read the offering.',
+                    })
+                  : EMPTY,
+              );
+              return concat(first, polls, giveUp);
             }),
           );
         }),
@@ -93,21 +174,42 @@ export class RegistrationState {
       )
       .subscribe((inHand) => {
         this.inHand.set(inHand);
-        if (!inHand.following && inHand.result?.kind === 'ok' && inHand.result.data.state === 'succeeded' && !inHand.dryRun) {
-          this.offering.reload();
-        }
+        const finished = !inHand.following && inHand.result?.kind === 'ok' && inHand.result.data.state === 'succeeded';
+        if ((finished && !inHand.dryRun) || inHand.stale) this.offering.reload();
       });
   }
 
+  /**
+   * Sends a registration with the precondition what the page shows implies:
+   * a held pack is replaced only at the revision read; any other is created
+   * only if Charter still holds none under its id.
+   */
   submit(request: RegistrationRequest): void {
-    this.inHand.set({ label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request), result: null, following: true });
-    this.requests.next(request);
+    const base = { label: registrationLabel(request), dryRun: request.dryRun, packId: packIdOf(request) };
+    const held = this.held();
+    const precondition = held ? preconditionFor(base.packId, held) : null;
+    if (precondition === null) {
+      this.inHand.set({
+        ...base,
+        following: false,
+        result: unavailable('charter', 'What Charter holds under this id could not be read, so a registration could replace it unseen. Nothing was sent.'),
+      });
+      this.offering.reload();
+      return;
+    }
+    this.inHand.set({ ...base, result: null, following: true });
+    this.requests.next({ request, precondition });
   }
 
-  private send(request: RegistrationRequest): Promise<Result<PackRegistrationStatus>> {
+  /** Reads what Charter holds again, after a stale refusal. */
+  reread(): void {
+    this.offering.reload();
+  }
+
+  private send(request: RegistrationRequest, precondition: RegistrationPrecondition): Promise<Result<PackRegistrationStatus>> {
     return request.via === 'source'
-      ? this.port.registerFromSource(request.source, request.dryRun)
-      : this.port.registerFromArchive(request.packId, request.archive, request.contentType, request.dryRun);
+      ? this.port.registerFromSource(request.source, request.dryRun, precondition)
+      : this.port.registerFromArchive(request.packId, request.archive, request.contentType, request.dryRun, precondition);
   }
 }
 

@@ -30,9 +30,11 @@ import { RegistrationState } from '../state';
       </p>
     </header>
 
-    @if (state.inHand(); as h) {
-      <app-registration-status [inHand]="h" />
-    }
+    <div aria-live="polite">
+      @if (state.inHand(); as h) {
+        <app-registration-status [inHand]="h" (reread)="state.reread()" />
+      }
+    </div>
 
     <hlm-tabs tab="index" class="w-full">
       <hlm-tabs-list aria-label="Where the pack comes from" class="justify-start">
@@ -52,14 +54,14 @@ import { RegistrationState } from '../state';
               <span class="font-mono break-all">{{ answer.source.location }}</span>. The index lists each pack after the
               packs it depends on; Charter refuses a pack whose dependencies it does not hold yet. Registering from here
               asks Charter to fetch the archive and check its digest, which needs Charter's https source switched on for
-              the archive's host.
+              the archive's host. A pack Charter already holds is replaced only if it is still at the revision shown.
             </p>
             <app-index-table
               [packs]="answer.index.packs"
               [tag]="answer.index.tag"
               [assetBaseUrl]="answer.assetBaseUrl"
               [held]="state.held()"
-              [disabled]="state.busy()"
+              [disabled]="!state.canSubmit()"
               (intent)="registerFromIndex($event, answer.assetBaseUrl)"
             />
             <p class="text-muted-foreground text-xs">
@@ -71,7 +73,10 @@ import { RegistrationState } from '../state';
       </div>
 
       <div hlmTabsContent="own" class="mt-4">
-        <app-registration-form [disabled]="state.busy()" (submit)="state.submit($event)" />
+        @if (state.held() === null) {
+          <p class="text-muted-foreground mb-2 text-sm" role="status">Reading what Charter holds first, so a registration never replaces a pack unseen…</p>
+        }
+        <app-registration-form [disabled]="!state.canSubmit()" [held]="state.held()" (register)="state.submit($event)" />
       </div>
     </hlm-tabs>
   `,

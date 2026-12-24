@@ -2,7 +2,7 @@ import { Component, computed, output, signal, input } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import type { PackSource } from '../data-access/charter.models';
-import type { RegistrationRequest } from '../state/registration.state';
+import type { HeldPack, RegistrationRequest } from '../state/registration.state';
 
 type Via = 'archive' | 'git' | 'https_archive' | 'filesystem';
 
@@ -27,7 +27,7 @@ export function archiveContentType(fileName: string): string | null {
   imports: [HlmButtonImports],
   host: { class: 'block' },
   template: `
-    <form class="flex max-w-2xl flex-col gap-3" (submit)="$event.preventDefault()">
+    <div class="flex max-w-2xl flex-col gap-3" role="group" aria-label="A pack of your own">
       <fieldset class="flex flex-wrap gap-4 text-sm" [disabled]="disabled()">
         <legend class="mb-1 font-medium">Source</legend>
         @for (v of vias; track v.id) {
@@ -85,16 +85,26 @@ export function archiveContentType(fileName: string): string | null {
         }
       }
 
+      @if (replacing(); as h) {
+        <p class="rounded-md border border-amber-600/40 bg-amber-500/10 p-2 text-sm">
+          Charter holds <span class="font-mono">{{ h.pack.packId }} {{ h.pack.version }}</span> ({{ h.pack.registrationState }}).
+          Registering replaces it whole, and only if it is still at revision
+          <span class="font-mono break-all">{{ h.revision ?? 'unknown' }}</span>.
+        </p>
+      }
       <div class="flex gap-2">
         <button hlmBtn size="sm" variant="outline" type="button" [disabled]="disabled() || !request(true)" (click)="emit(true)">Preview (dry run)</button>
-        <button hlmBtn size="sm" type="button" [disabled]="disabled() || !request(false)" (click)="emit(false)">Register</button>
+        <button hlmBtn size="sm" type="button" [disabled]="disabled() || !request(false)" (click)="emit(false)">{{ replacing() ? 'Replace held pack' : 'Register' }}</button>
       </div>
-    </form>
+    </div>
   `,
 })
 export class RegistrationForm {
   readonly disabled = input(false);
-  readonly submit = output<RegistrationRequest>();
+  /** What Charter holds, by pack id, to say when a registration replaces a pack. */
+  readonly held = input<ReadonlyMap<string, HeldPack> | null>(null);
+  /** The registration asked for. Not named `submit`: a native submit event would reach that binding too. */
+  readonly register = output<RegistrationRequest>();
 
   protected readonly input = INPUT;
   protected readonly vias: { id: Via; label: string }[] = [
@@ -111,6 +121,7 @@ export class RegistrationForm {
   protected readonly sha256 = signal('');
   protected readonly path = signal('');
   protected readonly file = signal<File | null>(null);
+  protected readonly replacing = computed(() => this.held()?.get(this.packId().trim()) ?? null);
   protected readonly contentType = computed(() => {
     const f = this.file();
     return f ? archiveContentType(f.name) : null;
@@ -153,6 +164,6 @@ export class RegistrationForm {
 
   protected emit(dryRun: boolean): void {
     const r = this.request(dryRun);
-    if (r) this.submit.emit(r);
+    if (r) this.register.emit(r);
   }
 }

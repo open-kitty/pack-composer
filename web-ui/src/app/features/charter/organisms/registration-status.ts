@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { RouterLink } from '@angular/router';
 
 import { LoadingIndicator, StructuredValue, ToneBadge, isBlank } from '../../../ui';
@@ -13,8 +14,8 @@ import { toneOf } from './tones';
  */
 @Component({
   selector: 'app-registration-status',
-  imports: [LoadingIndicator, ProblemView, RouterLink, StructuredValue, ToneBadge],
-  host: { class: 'block', 'aria-live': 'polite' },
+  imports: [HlmButtonImports, LoadingIndicator, ProblemView, RouterLink, StructuredValue, ToneBadge],
+  host: { class: 'block' },
   template: `
     @let h = inHand();
     <section class="border-border flex flex-col gap-3 rounded-md border p-4" aria-labelledby="reg-status-heading">
@@ -31,6 +32,15 @@ import { toneOf } from './tones';
         }
       </div>
 
+      @if (h.note) {
+        <p class="text-muted-foreground text-sm">{{ h.note }}</p>
+      }
+      @if (h.stale) {
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-600/40 bg-amber-500/10 p-3 text-sm" role="alert">
+          <span>Charter's copy of this pack changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
+          <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
+        </div>
+      }
       @if (status(); as s) {
         <dl class="text-muted-foreground grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
           <dt>Registration</dt><dd class="font-mono">{{ s.registrationId }}</dd>
@@ -91,6 +101,7 @@ import { toneOf } from './tones';
 })
 export class RegistrationStatusView {
   readonly inHand = input.required<RegistrationInHand>();
+  readonly reread = output<void>();
   protected tone = toneOf;
   protected blank = isBlank;
   protected readonly status = computed(() => {

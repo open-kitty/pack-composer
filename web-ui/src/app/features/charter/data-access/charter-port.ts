@@ -1,4 +1,5 @@
 import type {
+  RegistrationPrecondition,
   OpenPacksIndexAnswer,
   PackRegistrationStatus,
   PackSource,
@@ -90,9 +91,9 @@ export abstract class CharterPort {
   // answers 202 with a status, which is then followed until it ends.
 
   /** Registers a whole pack from a source Charter fetches. With dryRun, Charter judges it and stores nothing. */
-  abstract registerFromSource(source: PackSource, dryRun: boolean): Promise<Result<PackRegistrationStatus>>;
+  abstract registerFromSource(source: PackSource, dryRun: boolean, precondition: RegistrationPrecondition): Promise<Result<PackRegistrationStatus>>;
   /** Registers a whole pack from an archive the person uploads. */
-  abstract registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean): Promise<Result<PackRegistrationStatus>>;
+  abstract registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean, precondition: RegistrationPrecondition): Promise<Result<PackRegistrationStatus>>;
   abstract registration(registrationId: string): Promise<Result<PackRegistrationStatus>>;
   /** Open Packs' published registration index, read by the host. Discovery only: Charter says what is registered. */
   abstract openPacksIndex(): Promise<Result<OpenPacksIndexAnswer>>;

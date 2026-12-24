@@ -2,7 +2,8 @@ import { Component, input, output } from '@angular/core';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { ToneBadge } from '../../../ui';
-import type { IndexPack, OfferingPack } from '../data-access/charter.models';
+import type { IndexPack } from '../data-access/charter.models';
+import type { HeldPack } from '../state/registration.state';
 import { toneOf } from './tones';
 
 export interface IndexPackIntent {
@@ -14,7 +15,8 @@ export interface IndexPackIntent {
  * The packs Open Packs publishes in a release, as its registration index lists
  * them: each after the packs it depends on. Beside each, what Charter holds
  * under that id, if anything. Registering asks Charter to fetch the archive
- * the index names, checked against its digest.
+ * the index names, checked against its digest; a held pack is replaced only
+ * at the revision shown.
  */
 @Component({
   selector: 'app-index-table',
@@ -56,8 +58,11 @@ export interface IndexPackIntent {
               </td>
               <td hlmTd class="text-xs">
                 @if (h) {
-                  <span class="font-mono">{{ h.version }}</span>
-                  <app-tone-badge class="ml-1" [label]="h.registrationState" [tone]="tone(h.registrationState)" />
+                  <span class="font-mono">{{ h.pack.version }}</span>
+                  <app-tone-badge class="ml-1" [label]="h.pack.registrationState" [tone]="tone(h.pack.registrationState)" />
+                  @if (h.revision) {
+                    <div class="text-muted-foreground font-mono" [title]="h.revision">{{ h.revision.slice(0, 15) }}…</div>
+                  }
                 } @else if (held() === null) {
                   <span class="text-muted-foreground">reading Charter…</span>
                 } @else {
@@ -73,8 +78,8 @@ export interface IndexPackIntent {
                 <div class="text-muted-foreground font-mono break-all" [title]="'sha256 ' + p.sha256">sha256 {{ p.sha256.slice(0, 12) }}…</div>
               </td>
               <td hlmTd class="whitespace-nowrap text-right">
-                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
-                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" (click)="intent.emit({ pack: p, dryRun: false })">Register</button>
+                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="'Preview ' + p.name" (click)="intent.emit({ pack: p, dryRun: true })">Preview</button>
+                <button type="button" [class]="actionClass" [disabled]="disabled() || !assetBaseUrl()" [attr.aria-label]="(h ? 'Replace held ' : 'Register ') + p.name" (click)="intent.emit({ pack: p, dryRun: false })">{{ h ? 'Replace' : 'Register' }}</button>
               </td>
             </tr>
           }
@@ -88,7 +93,7 @@ export class IndexTable {
   readonly tag = input('');
   readonly assetBaseUrl = input<string | null>(null);
   /** What Charter holds, by pack id; null while it is not known. */
-  readonly held = input<ReadonlyMap<string, OfferingPack> | null>(null);
+  readonly held = input<ReadonlyMap<string, HeldPack> | null>(null);
   readonly disabled = input(false);
   readonly intent = output<IndexPackIntent>();
   protected tone = toneOf;

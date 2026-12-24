@@ -1,6 +1,7 @@
 import { InjectionToken, inject, signal } from '@angular/core';
 
 import type {
+  RegistrationPrecondition,
   OpenPacksIndexAnswer,
   PackRegistrationStatus,
   PackSource,
@@ -164,11 +165,14 @@ export class CharterHttpAdapter extends CharterPort {
     return this.request<T>(CHARTER_BASE + path, init);
   }
 
-  override registerFromSource(source: PackSource, dryRun: boolean) {
-    return this.write<PackRegistrationStatus>('POST', `/packs${dryRun ? '?dryRun=true' : ''}`, source);
+  override registerFromSource(source: PackSource, dryRun: boolean, precondition: RegistrationPrecondition) {
+    return this.write<PackRegistrationStatus>('POST', `/packs${dryRun ? '?dryRun=true' : ''}`, source, preconditionHeaders(precondition));
   }
-  override registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean) {
-    return this.write<PackRegistrationStatus>('PUT', `/packs/${enc(packId)}${dryRun ? '?dryRun=true' : ''}`, archive, { 'content-type': contentType });
+  override registerFromArchive(packId: string, archive: Blob, contentType: string, dryRun: boolean, precondition: RegistrationPrecondition) {
+    return this.write<PackRegistrationStatus>('PUT', `/packs/${enc(packId)}${dryRun ? '?dryRun=true' : ''}`, archive, {
+      'content-type': contentType,
+      ...preconditionHeaders(precondition),
+    });
   }
   override registration(registrationId: string) {
     return this.get<PackRegistrationStatus>(`/pack-registrations/${enc(registrationId)}`);
@@ -278,6 +282,10 @@ export class CharterHttpAdapter extends CharterPort {
   override skipped(activationId: string) {
     return this.get<SkippedReport>(`/activations/${enc(activationId)}/skipped`);
   }
+}
+
+function preconditionHeaders(precondition: RegistrationPrecondition): Record<string, string> {
+  return 'ifMatch' in precondition ? { 'if-match': precondition.ifMatch } : { 'if-none-match': '*' };
 }
 
 /** Provides the HTTP adapter as the Charter port. */

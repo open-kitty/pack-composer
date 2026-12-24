@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { CharterPort } from '../data-access/charter-port';
-import { refused } from '../data-access/result';
+import { ok, refused, unavailable } from '../data-access/result';
 import { archiveContentType } from '../organisms/registration-form';
 import { RegistrationState, registrationLabel } from '../state/registration.state';
 import { FixtureCharterPort } from '../testing';
@@ -28,8 +28,8 @@ describe('RegistrationPage', () => {
     const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('app-index-table tbody tr')).map((r) => r.textContent ?? '');
     expect(rows[0]).toContain('foundation');
     expect(rows[0]).toContain('registered');
-    expect(rows[1]).toContain('python');
-    expect(rows[1]).toContain('foundation');
+    expect(rows[1]).toContain('rust');
+    expect(rows[1]).toContain('not held');
   });
 
   it('asks Charter to fetch the archive the index names, with its digest', async () => {
@@ -43,9 +43,39 @@ describe('RegistrationPage', () => {
     await fixture.whenStable();
     const call = port.calls.find((c) => c.method === 'registerFromSource');
     expect(call?.args).toEqual([
-      { kind: 'https_archive', packId: 'python', url: 'https://example.test/download/v0.4.0/python-v0.4.0.tar.gz', sha256: 'b'.repeat(64) },
+      { kind: 'https_archive', packId: 'rust', url: 'https://example.test/download/v0.4.0/rust-v0.4.0.tar.gz', sha256: 'b'.repeat(64) },
       true,
+      { ifNoneMatch: '*' },
     ]);
+  });
+
+  it('replaces a held pack only at the revision it shows', async () => {
+    const port = new FixtureCharterPort();
+    const fixture = setup(port);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const row = (fixture.nativeElement as HTMLElement).querySelectorAll('app-index-table tbody tr')[0];
+    const replace = Array.from(row.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Replace') as HTMLButtonElement;
+    replace.click();
+    await fixture.whenStable();
+    expect(port.calls.find((c) => c.method === 'registerFromSource')?.args[2]).toEqual({ ifMatch: '"sha256:p"' });
+  });
+
+  it('pressing Enter in the form sends nothing and throws nothing', async () => {
+    const port = new FixtureCharterPort();
+    const fixture = setup(port);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const input = el.querySelector('app-registration-form input:not([type])') as HTMLInputElement;
+    input.value = 'mine';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(el.querySelector('app-registration-form form')).toBeNull();
+    await fixture.whenStable();
+    expect(port.calls.some((c) => c.method.startsWith('register'))).toBe(false);
   });
 });
 
@@ -55,17 +85,30 @@ describe('RegistrationState', () => {
   it('follows a registration from 202 to its end', async () => {
     vi.useFakeTimers();
     try {
+      // One status read goes unanswered; following carries on to the end.
+      let reads = 0;
       const port = new FixtureCharterPort();
+      const answer = port.registration.bind(port);
+      port.registration = (id: string) => (++reads === 1 ? Promise.resolve(unavailable('charter', 'blip')) : answer(id));
       TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
       const state = TestBed.inject(RegistrationState);
+      TestBed.tick();
+      await vi.advanceTimersByTimeAsync(0);
+      TestBed.tick();
+      await vi.advanceTimersByTimeAsync(0);
+      const offeringReads = () => port.calls.filter((c) => c.method === 'offering').length;
+      const before = offeringReads();
       state.submit({ via: 'archive', packId: 'foundation', archive: new Blob(['x']), contentType: 'application/gzip', fileName: 'f.tar.gz', dryRun: false });
       await vi.advanceTimersByTimeAsync(0);
       expect(state.inHand()?.following).toBe(true);
       await vi.advanceTimersByTimeAsync(1100);
+      expect(state.inHand()).toMatchObject({ following: true, note: expect.stringContaining('still following') });
+      await vi.advanceTimersByTimeAsync(1100);
       const h = state.inHand()!;
       expect(h.following).toBe(false);
       expect(h.result).toMatchObject({ kind: 'ok', data: { state: 'succeeded', result: { outcome: 'created' } } });
-      expect(port.calls.filter((c) => c.method === 'offering').length).toBeGreaterThanOrEqual(1);
+      // What Charter holds is read again after a real registration.
+      expect(offeringReads()).toBeGreaterThan(before);
     } finally {
       vi.useRealTimers();
     }
@@ -77,10 +120,36 @@ describe('RegistrationState', () => {
     });
     TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
     const state = TestBed.inject(RegistrationState);
+    for (let i = 0; i < 4; i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 0));
+    }
     state.submit({ via: 'source', source: { kind: 'git', packId: 'p', url: 'https://h/r.git', ref: 'refs/tags/v1' }, dryRun: true });
     await new Promise((r) => setTimeout(r, 0));
     expect(state.inHand()).toMatchObject({ following: false, result: { kind: 'refused', problem: { code: 'pack_source_unavailable' } } });
     expect(port.calls.some((c) => c.method === 'registration')).toBe(false);
+  });
+
+  it("reports Charter's stale refusal and reads what it holds again", async () => {
+    const port = new FixtureCharterPort({
+      registerFromArchive: refused({ title: 'Precondition Failed', status: 412, detail: 'not at that revision' }),
+    });
+    TestBed.configureTestingModule({ providers: [RegistrationState, { provide: CharterPort, useValue: port }] });
+    const state = TestBed.inject(RegistrationState);
+    // Let the offering and the held revisions be read first.
+    for (let i = 0; i < 4; i++) {
+      TestBed.tick();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    const before = port.calls.filter((c) => c.method === 'offering').length;
+    state.submit({ via: 'archive', packId: 'foundation', archive: new Blob(['x']), contentType: 'application/gzip', fileName: 'f.tar.gz', dryRun: false });
+    await new Promise((r) => setTimeout(r, 0));
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(state.inHand()).toMatchObject({ stale: true, following: false });
+    expect(port.calls.find((c) => c.method === 'registerFromArchive')?.args[4]).toEqual({ ifMatch: '"sha256:p"' });
+    expect(port.calls.filter((c) => c.method === 'offering').length).toBeGreaterThan(before);
+    expect(port.calls.filter((c) => c.method === 'registerFromArchive')).toHaveLength(1);
   });
 
   it('labels and types requests from what the person gave', () => {
