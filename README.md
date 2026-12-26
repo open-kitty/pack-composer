@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/assets/readme-banner.png" alt="Two bespectacled cats inspect an illuminated assembly of modular knowledge tiles in a lamplit workshop, with the title Pack Composer and the Open Kitty shield." width="100%"></p>
+
 # Pack Composer
 
 > [!WARNING]
@@ -114,3 +116,9 @@ Tests: `npm test` in `web-ui` (Vitest) and `npm test` in `host` (Node's test run
 - Pack Composer is for local, single-operator use. The host listens on loopback only and refuses requests addressed to
   any other host name. Whoever can reach it acts with its token's authority; Charter decides what that authority is.
 - Authoring pack source (the files of a pack) happens in the pack's own repository, not here.
+
+## Licence
+
+Everything in this repository is [MIT](LICENSE) except the README banner (`.github/assets/readme-banner.png`). Its
+illustration is © the Open Kitty contributors, all rights reserved, for Open Kitty's own repositories and site, with no
+reuse licence. The shield in it is the Open Kitty shield, by the Open Kitty contributors, CC BY 4.0.
