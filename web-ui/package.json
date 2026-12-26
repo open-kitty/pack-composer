@@ -20,6 +20,7 @@
     "@angular/router": "^22.1.0",
     "@ng-icons/core": "^32.2.0",
     "@ng-icons/lucide": "^32.2.0",
+    "@open-kitty/design": "0.1.1",
     "@spartan-ng/brain": "^1.3.1",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",

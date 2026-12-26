@@ -45,7 +45,10 @@ What it does today:
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 22 or later, and npm.
+- [Node.js](https://nodejs.org/) 22.22 or later, and npm.
+- Read access to GitHub Packages for `@open-kitty/design`, the Open Kitty design tokens and typefaces: a GitHub token
+  with `read:packages` in your user `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`, together with
+  `@open-kitty:registry=https://npm.pkg.github.com`.
 - A running Charter service, `service-v0.1.0-rc.10` or the release this interface names on its connection page.
   Running Charter needs Java 25; Charter's guide
   [Run the service](https://github.com/open-kitty/spec-kitty-charter/blob/main/docs/guides/run-the-service.md)

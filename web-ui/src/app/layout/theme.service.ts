@@ -81,7 +81,11 @@ export class ThemeService {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-    this.document.documentElement.classList.toggle('dark', resolved === 'dark');
+    const root = this.document.documentElement;
+    root.classList.toggle('dark', resolved === 'dark');
+    // The Open Kitty tokens switch on data-theme; setting it always keeps them on the app's choice,
+    // not the system's, when the two differ.
+    root.setAttribute('data-theme', resolved);
   }
 
   private createMediaQuery(): MediaQueryList | null {

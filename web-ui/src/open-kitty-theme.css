@@ -1,0 +1,77 @@
+/*
+ * The Open Kitty theme: maps Pack Composer's theme properties to the semantic --ok-* tokens of
+ * @open-kitty/design, in one place. Loaded after neutral-theme.css; remove its @import in
+ * styles.css to fall back to the neutral theme.
+ *
+ * The tokens switch light and dark on data-theme, which ThemeService (and public/theme-init.js)
+ * set from the app's own Light / Dark / System choice, so one selector covers both modes.
+ */
+@import '@open-kitty/design/tokens.css';
+@import '@open-kitty/design/fonts.css';
+
+/* :root.dark is listed so this block outranks neutral-theme.css's :root.dark; the values are the
+   same in both modes because the tokens themselves switch on data-theme. */
+:root,
+:root.dark {
+  --font-sans: var(--ok-font-sans);
+  --font-mono: var(--ok-font-mono);
+  /* DINish ships 400, 500 and 700; the tokens set semibold at 500, so 600 would render as bold. */
+  --font-weight-semibold: var(--ok-weight-semibold);
+  --radius: var(--ok-radius-md);
+
+  --background: var(--ok-color-bg);
+  --foreground: var(--ok-color-text);
+  --card: var(--ok-color-surface-1);
+  --card-foreground: var(--ok-color-text);
+  --popover: var(--ok-color-surface-1);
+  --popover-foreground: var(--ok-color-text);
+  --primary: var(--ok-color-accent);
+  --primary-foreground: var(--ok-color-accent-text);
+  --secondary: var(--ok-color-surface-2);
+  --secondary-foreground: var(--ok-color-text);
+  --muted: var(--ok-color-surface-2);
+  --muted-foreground: var(--ok-color-text-muted);
+  --accent: var(--ok-color-accent-low);
+  --accent-foreground: var(--ok-color-text-strong);
+  --destructive: var(--ok-color-danger);
+  --border: var(--ok-color-border);
+  --input: var(--ok-color-border-control);
+  --ring: var(--ok-color-focus);
+
+  --sidebar: var(--ok-color-bg-sidebar);
+  --sidebar-foreground: var(--ok-color-text);
+  --sidebar-primary: var(--ok-color-accent);
+  --sidebar-primary-foreground: var(--ok-color-accent-text);
+  --sidebar-accent: var(--ok-color-accent-low);
+  --sidebar-accent-foreground: var(--ok-color-text-strong);
+  --sidebar-border: var(--ok-color-border);
+  --sidebar-ring: var(--ok-color-focus);
+
+  --positive-foreground: var(--ok-color-success);
+  --positive-border: color-mix(in oklab, var(--ok-color-success) 40%, transparent);
+  --positive-surface: var(--ok-color-success-bg);
+  --caution-foreground: var(--ok-color-warning);
+  --caution-border: color-mix(in oklab, var(--ok-color-warning) 40%, transparent);
+  --caution-surface: var(--ok-color-warning-bg);
+  --negative-foreground: var(--ok-color-danger);
+  --negative-border: color-mix(in oklab, var(--ok-color-danger) 40%, transparent);
+  --negative-surface: var(--ok-color-danger-bg);
+}
+
+/* Restates neutral-theme.css on purpose: tokens.css declares `color-scheme: light dark`, which would
+   otherwise let native controls follow the system rather than the app's choice. */
+:root {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+/* Focus at full strength. The components draw it as ring-ring/50 and outline-ring/50, which puts the
+   light-mode focus colour below 3:1; the design package says never to use it at partial alpha.
+   Tailwind's utilities are unlayered here, so this matches their specificity (0,2,0) and wins by coming
+   later; --tw-ring-color is what the ring utilities read. */
+:root :focus-visible {
+  --tw-ring-color: var(--ring);
+  outline-color: var(--ring);
+}

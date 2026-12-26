@@ -7,5 +7,6 @@
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
     document.documentElement.classList.toggle('dark', resolved === 'dark');
+    document.documentElement.setAttribute('data-theme', resolved);
   } catch (_) {}
 })();
