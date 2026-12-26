@@ -36,7 +36,7 @@ import { toneOf } from './tones';
         <p class="text-muted-foreground text-sm">{{ h.note }}</p>
       }
       @if (h.stale) {
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-600/40 bg-amber-500/10 p-3 text-sm" role="alert">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
           <span>Charter's copy of this pack changed since this page read it. Nothing was registered. Read what Charter holds, then decide.</span>
           <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
         </div>

@@ -22,6 +22,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "*/OFL.txt",
+                "input": "node_modules/@open-kitty/design/fonts",
+                "output": "media/licences"
               }
             ],
             "styles": [

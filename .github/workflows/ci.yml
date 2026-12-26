@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  packages: read # @open-kitty/design comes from GitHub Packages
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -27,9 +28,13 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
+          registry-url: https://npm.pkg.github.com
+          scope: '@open-kitty'
 
       - name: Install
         run: npm ci --no-audit --no-fund
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build
         run: npm run build

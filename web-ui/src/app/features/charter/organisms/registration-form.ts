@@ -86,7 +86,7 @@ export function archiveContentType(fileName: string): string | null {
       }
 
       @if (replacing(); as h) {
-        <p class="rounded-md border border-amber-600/40 bg-amber-500/10 p-2 text-sm">
+        <p class="rounded-md border border-caution-border bg-caution-surface p-2 text-sm">
           Charter holds <span class="font-mono">{{ h.pack.packId }} {{ h.pack.version }}</span> ({{ h.pack.registrationState }}).
           Registering replaces it whole, and only if it is still at revision
           <span class="font-mono break-all">{{ h.revision ?? 'unknown' }}</span>.

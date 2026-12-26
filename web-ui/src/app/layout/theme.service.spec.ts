@@ -9,6 +9,7 @@ describe('ThemeService', () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.classList.remove('dark');
+    document.documentElement.removeAttribute('data-theme');
     mediaMatches = false;
     changeListeners.length = 0;
 
@@ -114,5 +115,16 @@ describe('ThemeService', () => {
 
     expect(theme.resolved()).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+
+  it('sets data-theme to the resolved theme, so the Open Kitty tokens follow the app, not the system', () => {
+    mediaMatches = true;
+    const theme = TestBed.inject(ThemeService);
+
+    theme.setMode('light');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+
+    theme.setMode('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 });

@@ -18,7 +18,7 @@ import { ProblemView } from './problem-view';
     @let o = outcome();
     @switch (o.kind) {
       @case ('changed') {
-        <div class="flex flex-col gap-2 rounded-md border border-emerald-600/40 bg-emerald-600/5 p-4">
+        <div class="flex flex-col gap-2 rounded-md border border-positive-border bg-positive-surface p-4">
           <div class="flex items-baseline justify-between gap-2">
             <h3 class="text-sm font-semibold">{{ o.label }}: done</h3>
             <button type="button" class="text-muted-foreground text-xs underline" (click)="dismiss.emit()">Dismiss</button>
@@ -62,7 +62,7 @@ import { ProblemView } from './problem-view';
         @if (o.kind === 'refused') {
           <div class="flex flex-col gap-2">
             @if (o.stale) {
-              <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-600/40 bg-amber-500/10 p-3 text-sm" role="alert">
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
                 <span>The activation changed since this page read it. Nothing was written. Read it again, then decide.</span>
                 <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
               </div>
