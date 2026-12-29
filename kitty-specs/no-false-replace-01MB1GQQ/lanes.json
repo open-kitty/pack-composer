@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mission_slug": "no-false-replace-01MB1GQQ",
+  "mission_id": "01MB1GQQ8483TVBPPGS62J4T00",
+  "mission_branch": "claude/mission-no-false-replace",
+  "target_branch": "claude/mission-no-false-replace",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "README.md",
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/index-table.ts",
+        "web-ui/src/app/features/charter/organisms/registration-form.ts",
+        "web-ui/src/app/features/charter/pages/registration.spec.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T18:29:11.976068+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "500b336bef6241fffdb481310c33a8323bf5ed4f"
+}

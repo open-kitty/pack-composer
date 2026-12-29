@@ -1,0 +1,30 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-29T18:26:05.526801Z",
+      "decision_id": "01MB1GTT2PAB9V4B6XARZWG7B9",
+      "final_answer": "Withhold the write, keep Preview",
+      "input_key": "other_pack_offer",
+      "mission_id": "01MB1GQQ8483TVBPPGS62J4T00",
+      "mission_slug": "no-false-replace-01MB1GQQ",
+      "opened_by": "cli",
+      "options": [
+        "Withhold the write, keep Preview",
+        "Withhold both",
+        "Keep both"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Does the row of the index still offer to replace a held pack whose descriptor id is known and differs? The operator said yes in decision 01MAYYCCXQ1JSYBWDTGEWYAPG7.",
+      "rationale": "The operator, 2026-12-29, choosing the proposal \"Remove Replace when Charter holds a different pack, and update PR 40 to match\". It replaces their decision 01MAYYCCXQ1JSYBWDTGEWYAPG7 of 2026-12-28.",
+      "resolved_at": "2026-12-29T18:59:53.964199Z",
+      "resolved_by": "operator",
+      "slot_key": "specify.offer.other-pack-under-id",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MB1GQQ8483TVBPPGS62J4T00",
+  "version": 1
+}

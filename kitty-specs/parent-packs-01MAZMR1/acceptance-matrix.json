@@ -1,0 +1,199 @@
+{
+  "mission_slug": "parent-packs-01MAZMR1",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (page): 'sends nothing when the list is opened and closed'; registration-list.spec.ts (organism): 'shows each pack with what the index says, what Charter holds and what agreeing does'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:14:54.420914+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (state): 'reaches what a pack builds on, each once and in the order of the index'; 'does not look behind a pack that is left alone'; 'goes by descriptor id, whatever name stands beside it'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:14:57.610108+00:00",
+      "notes": "Whether following depends_on may stay is for the Architect to say; it is one function, `followed`"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-run.spec.ts: 'sends the next pack only after Charter said that the one before succeeded'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:00.730488+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-run.spec.ts: 'sends the packs one by one in the order agreed, each to be created only'; 'replaces the wanted pack only at the revision that was shown'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:03.920756+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-004a",
+      "description": "Verify FR-004a is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-run.spec.ts: 'sends what was agreed when the list it was given is changed afterwards'; registration.state.spec.ts: 'keeps the list as it stood at the press'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:07.028746+00:00",
+      "notes": "Automated test only"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-run.spec.ts: table 'ends at the first pack that does not succeed, whichever it is'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:10.104772+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (organism): 'says which pack is in hand and how each stands, with no link and one button'; registration-list.spec.ts (page): 'is what is read after it, for a pack that was held, sent or not sent'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:13.165655+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-run.spec.ts: table 'when a stop is asked for'; registration-list.spec.ts (page): 'stops when asked, and the next list holds what is still missing'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:16.186112+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (organism): 'says what stays, what leaving does and that held packs are left alone'; registration-list-words.spec.ts: 'the words of a run'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:19.173480+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-008a",
+      "description": "Verify FR-008a is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (organism): 'says which pack is in hand and how each stands, with no link and one button'; registration.state.spec.ts: 'sends nothing more once the page is left'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:22.180439+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (page): 'shows a refusal, and sends only what a second agreement says'; registration-list-words.spec.ts: table 'advises / does not advise to ask again'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:25.215427+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (page): 'asks for the wanted pack alone, once'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:28.254178+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (page): 'register at once, without a list, where nothing is missing'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:31.357970+00:00",
+      "notes": "Paired with FR-001 on the same fixture"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-own-pack.spec.ts: 'names what is missing below the refusal, which stays as it came'; 'cannot tell without the index, never says \"not in\"'; 'says what is missing only from what is read after the refusal'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:34.560993+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-own-pack.spec.ts: 'keeps the form through the run, and sends the pack only when its button is pressed'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:37.752694+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (organism): 'does not let a held version that differs from the range stand in the way'; 'names the id a pack is held under, and why Charter refuses its closure'; index-table ranges in registration.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:40.964006+00:00",
+      "notes": "Also done with the finished page, the real host, Charter rc.10 and published archives"
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration-list.spec.ts (organism): 'cannot be agreed to, and says why, when the revision to replace could not be read' and '... when the index names no address for its archives'; registration-list.spec.ts (state): 'names every pack whose id another pack holds, before every other reason'; registration.state.spec.ts: 'says why there is no list when what is held could not be read, and reads it again'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:44.168470+00:00",
+      "notes": "Automated test only"
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Verify FR-016 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "README.md, \"Registering packs\"; docs/architecture.md, \"No composition in the frontend\"",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:47.510972+00:00",
+      "notes": "A reviewer followed the README literally with Charter rc.10"
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Verify FR-017 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "index-table.spec.ts: 'lets \"Depends on\" and \"Archive\" wrap in a row as long as the index has them'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-29T06:15:50.780232+00:00",
+      "notes": "Measured in Chromium at 1280 px: table 1432 px before, 1248 px after, in a container of 1248 px"
+    }
+  ],
+  "negative_invariants": []
+}

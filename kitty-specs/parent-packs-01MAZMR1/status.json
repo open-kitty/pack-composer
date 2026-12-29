@@ -1,0 +1,193 @@
+{
+  "event_count": 45,
+  "last_event_id": "01MB01XEXTD92JPDWFWWPX4QKV",
+  "materialized_at": "2026-12-29T04:46:09.338307+00:00",
+  "mission_number": "",
+  "mission_slug": "parent-packs-01MAZMR1",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 5,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 0,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01MAZQ2G0315GCAZJJJPAC4333",
+      "last_transition_at": "2026-12-29T01:36:39.939987+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "207 web tests pass, build without warnings. Outside the owned files: docs/architecture.md, its paragraph on following changed with the behaviour.",
+        "Approved by an independent reviewer (23 mutations, 21 caught). Its four small findings are fixed in 395030e; 211 web tests pass."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/parent-packs-01MAZMR1/tasks/WP01-following-taken-out/review-cycle-1.md",
+        "reference": "review-cycle://parent-packs-01MAZMR1/WP01-following-taken-out/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 27032,
+      "shell_pid_created_at": "1798507674.11",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done"
+      }
+    },
+    "WP02": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01MAZR4SPSFVFXG7JTKN0TC0HP",
+      "last_transition_at": "2026-12-29T01:55:23.993642+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "261 web tests pass, build without warnings. Index table 1432 px before, 1248 px after, in a 1248 px container.",
+        "Findings 1 to 3 of review 1 fixed (f431d9b, eefdd25, c2a5e93); 264 web tests pass. state/held-match.ts is new, taken out of registration.state.ts.",
+        "Approved in review 2, no remaining findings. For WP04: a pack in no index can have the match 'other' with the action 'none', and its row must not say that anything is asked of Charter; the new list needs the ligature setting."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/parent-packs-01MAZMR1/tasks/WP02-the-list/review-cycle-2.md",
+        "reference": "review-cycle://parent-packs-01MAZMR1/WP02-the-list/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 4824,
+      "shell_pid_created_at": "1798509173.86",
+      "subtasks": {
+        "T005": "done",
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done"
+      }
+    },
+    "WP03": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01MAZRX7DPSHTN62MWEY1WZYN5",
+      "last_transition_at": "2026-12-29T02:08:44.470681+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "298 web tests pass, build without warnings. The caller sets its stop flag back when the person agrees: it is not looked at before the first pack.",
+        "Approved by an independent reviewer (26 mutations). Its five low findings are fixed in 090b442 and 0eb93fe; 301 web tests pass. For WP04: subscribe to the run once, reset the stop flag for each run."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/parent-packs-01MAZMR1/tasks/WP03-the-run/review-cycle-1.md",
+        "reference": "review-cycle://parent-packs-01MAZMR1/WP03-the-run/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 8211,
+      "shell_pid_created_at": "1798509668.1",
+      "subtasks": {
+        "T011": "done",
+        "T012": "done",
+        "T013": "done"
+      }
+    },
+    "WP04": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01MAZZPP65NYY3VHR443CYGMKG",
+      "last_transition_at": "2026-12-29T04:07:30.245105+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "387 web tests pass, build without warnings; axe 62 of 62 in a scratch copy with the axe branch, list and run scenes in both themes; keyboard walk done; index table 1248 px in 1248 px. Outside the owned files: registration.state.ts and its new spec, index-table.ts, registration-list-words.ts (new), organisms.spec.ts, registration-fixtures.ts.",
+        "All findings of review 1 fixed in six commits; 443 web tests pass; axe 66 of 66 in the scratch copy; 192 real double clicks sent nothing.",
+        "Approved in review 2 by both reviewers. Their last small points are fixed in 40e2a1d, 2e2e153, d107b26; 446 web tests pass. Accepted: after the ignored second click of a double click the focus is where the pointer was."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/parent-packs-01MAZMR1/tasks/WP04-list-and-run-on-the-page/review-cycle-2.md",
+        "reference": "review-cycle://parent-packs-01MAZMR1/WP04-list-and-run-on-the-page/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 16734,
+      "shell_pid_created_at": "1798516261.08",
+      "subtasks": {
+        "T014": "done",
+        "T015": "done",
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done",
+        "T025": "done"
+      }
+    },
+    "WP05": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01MB01XEXTD92JPDWFWWPX4QKV",
+      "last_transition_at": "2026-12-29T04:46:09.338307+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "485 web tests pass; axe 78 of 78 in the scratch copy; keyboard walk done. Outside the owned files: registration.state.ts, registration-follow.ts, registration-list-words.ts and spec, registration-list.ts, registration-status.ts, index.ts, registration.page.ts, registration-fixtures.ts.",
+        "Findings 1 to 8 of review 1 dealt with in 1bfc43e, a9af71e, 384a4d4; 493 web tests pass; axe 78 of 78 in the scratch copy.",
+        "Approved in review 2, nothing required. Its one nit, a sentence, is fixed; 493 web tests pass."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/parent-packs-01MAZMR1/tasks/WP05-own-pack/review-cycle-2.md",
+        "reference": "review-cycle://parent-packs-01MAZMR1/WP05-own-pack/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 10716,
+      "shell_pid_created_at": "1798519237.77",
+      "subtasks": {
+        "T021": "done",
+        "T022": "done",
+        "T023": "done",
+        "T024": "done"
+      }
+    }
+  }
+}

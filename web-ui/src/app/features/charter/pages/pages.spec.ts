@@ -7,9 +7,11 @@ import { CharterPort } from '../data-access/charter-port';
 import { refused, unavailable } from '../data-access/result';
 import { FixtureCharterPort } from '../testing';
 import { ActivationPage } from './activation.page';
+import { NewActivationPage } from './new-activation.page';
 import { OfferingPage } from './offering.page';
+import { RegistrationPage } from './registration.page';
 
-async function render<T>(component: Type<T>, port: FixtureCharterPort, inputs: Record<string, unknown> = {}) {
+async function mount<T>(component: Type<T>, port: FixtureCharterPort, inputs: Record<string, unknown> = {}) {
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideSpartanHlm(), { provide: CharterPort, useValue: port }],
   });
@@ -18,7 +20,11 @@ async function render<T>(component: Type<T>, port: FixtureCharterPort, inputs: R
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
-  return fixture.nativeElement as HTMLElement;
+  return fixture;
+}
+
+async function render<T>(component: Type<T>, port: FixtureCharterPort, inputs: Record<string, unknown> = {}) {
+  return (await mount(component, port, inputs)).nativeElement as HTMLElement;
 }
 
 describe('OfferingPage', () => {
@@ -132,5 +138,71 @@ describe('ActivationPage, administering', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('The activation changed since this page read it');
     expect(port.calls.filter((c) => c.method === 'unselectArtifact')).toHaveLength(1);
+  });
+});
+
+describe('A refused write that names a delay', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  const busy = refused({ title: 'Service Unavailable', status: 503, code: 'registration_busy' }, '5');
+  const sentence = 'Charter asked to wait 5 seconds before trying again.';
+  const buttonIn = (el: Element, name: string) => Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === name)!;
+  const writes = (port: FixtureCharterPort, method: string) => port.calls.filter((c) => c.method === method).length;
+
+  it('is said for a registration, and nothing is sent again', async () => {
+    const port = new FixtureCharterPort({ registerFromSource: busy });
+    const fixture = await mount(RegistrationPage, port);
+    const el = fixture.nativeElement as HTMLElement;
+    vi.useFakeTimers();
+    try {
+      buttonIn(el.querySelectorAll('app-index-table tbody tr')[1], 'Register').click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(el.querySelector('app-problem-view')?.textContent).toContain(sentence);
+      await vi.advanceTimersByTimeAsync(6000);
+      fixture.detectChanges();
+      expect(writes(port, 'registerFromSource')).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('is said for an activation change, and nothing is sent again', async () => {
+    const port = new FixtureCharterPort({ selectArtifact: busy });
+    const fixture = await mount(ActivationPage, port, { activationId: 'my-project' });
+    const el = fixture.nativeElement as HTMLElement;
+    const row = Array.from(el.querySelectorAll('app-effective-table tbody tr')).find((r) => r.textContent?.includes('generic-agent'))!;
+    vi.useFakeTimers();
+    try {
+      buttonIn(row, 'Select').click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(el.querySelector('app-write-outcome app-problem-view')?.textContent).toContain(sentence);
+      await vi.advanceTimersByTimeAsync(6000);
+      fixture.detectChanges();
+      expect(writes(port, 'selectArtifact')).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('is said for a new activation, and nothing is sent again', async () => {
+    const port = new FixtureCharterPort({ createActivation: busy });
+    const fixture = await mount(NewActivationPage, port);
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelector('app-pack-chooser input[type="checkbox"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    vi.useFakeTimers();
+    try {
+      buttonIn(el, 'Create activation').click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(el.querySelector('app-problem-view')?.textContent).toContain(sentence);
+      await vi.advanceTimersByTimeAsync(6000);
+      fixture.detectChanges();
+      expect(writes(port, 'createActivation')).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

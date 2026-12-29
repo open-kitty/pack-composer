@@ -50,7 +50,7 @@ import { NewActivationState } from '../state';
 
     @if (state.result(); as r) {
       @if (r.kind === 'refused') {
-        <app-problem-view [problem]="r.problem" context="Charter refused to create the activation" />
+        <app-problem-view [problem]="r.problem" [retryAfter]="r.retryAfter" context="Charter refused to create the activation" />
       } @else if (r.kind === 'unavailable') {
         <p class="text-destructive text-sm" role="alert">Charter could not be reached; it is not known whether the activation was created. Check the activations list. ({{ r.reason }})</p>
       }

@@ -15,7 +15,7 @@ export type ActivationIntent =
 /** How a write ended, for the person to read. */
 export type WriteOutcome =
   | { kind: 'changed'; label: string; change: ActivationChange | null; deleted: boolean }
-  | { kind: 'refused'; label: string; problem: Problem; stale: boolean }
+  | { kind: 'refused'; label: string; problem: Problem; stale: boolean; retryAfter?: string }
   | { kind: 'unavailable'; label: string; reason: string };
 
 interface IntentEntry<I extends ActivationIntent> {
@@ -90,7 +90,7 @@ export async function performIntent(
       return { kind: 'changed', label, change, deleted: intent.type === 'delete' };
     }
     case 'refused':
-      return { kind: 'refused', label, problem: result.problem, stale: result.status === 412 };
+      return { kind: 'refused', label, problem: result.problem, stale: result.status === 412, retryAfter: result.retryAfter };
     case 'unavailable':
       return { kind: 'unavailable', label, reason: result.reason };
   }

@@ -67,7 +67,7 @@ import { ProblemView } from './problem-view';
                 <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
               </div>
             }
-            <app-problem-view [problem]="o.problem" [context]="o.label + ' was refused'" />
+            <app-problem-view [problem]="o.problem" [retryAfter]="o.retryAfter" [context]="o.label + ' was refused'" />
             <button type="button" class="text-muted-foreground self-start text-xs underline" (click)="dismiss.emit()">Dismiss</button>
           </div>
         }

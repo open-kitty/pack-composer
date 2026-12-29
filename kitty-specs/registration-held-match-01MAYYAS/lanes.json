@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "mission_slug": "registration-held-match-01MAYYAS",
+  "mission_id": "01MAYYAS24BKDBTC37FG7WRK72",
+  "mission_branch": "kitty/mission-registration-held-match-01MAYYAS",
+  "target_branch": "claude/mission-18-registration-display",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01",
+        "WP02"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "host/test/host.test.mjs",
+        "web-ui/src/app/features/charter/data-access/charter-http.adapter.spec.ts",
+        "web-ui/src/app/features/charter/data-access/charter-http.adapter.ts",
+        "web-ui/src/app/features/charter/data-access/result.ts",
+        "web-ui/src/app/features/charter/organisms/index-table.ts",
+        "web-ui/src/app/features/charter/organisms/organisms.spec.ts",
+        "web-ui/src/app/features/charter/organisms/problem-view.ts",
+        "web-ui/src/app/features/charter/organisms/registration-form.ts",
+        "web-ui/src/app/features/charter/organisms/registration-status.ts",
+        "web-ui/src/app/features/charter/organisms/write-outcome.ts",
+        "web-ui/src/app/features/charter/pages/new-activation.page.ts",
+        "web-ui/src/app/features/charter/pages/pages.spec.ts",
+        "web-ui/src/app/features/charter/pages/registration.page.ts",
+        "web-ui/src/app/features/charter/pages/registration.spec.ts",
+        "web-ui/src/app/features/charter/state/activation-editor.spec.ts",
+        "web-ui/src/app/features/charter/state/activation-editor.ts",
+        "web-ui/src/app/features/charter/state/registration.state.ts",
+        "web-ui/src/app/features/charter/testing/fixture-charter-port.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-28T18:30:53.418433+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "06b15ccfb14f063dc75efb207bf911336910ebec"
+}

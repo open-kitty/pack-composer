@@ -1,0 +1,265 @@
+diff --git a/web-ui/e2e/accessibility.spec.ts b/web-ui/e2e/accessibility.spec.ts
+index 9e75ab3..78b1033 100644
+--- a/web-ui/e2e/accessibility.spec.ts
++++ b/web-ui/e2e/accessibility.spec.ts
+@@ -402,3 +402,183 @@ test('a refused page is not accepted as ready', async ({ page }) => {
+ 
+   await expect(expectReady(page, [breadcrumb], 1_000)).rejects.toThrow('app-problem-view');
+ });
++
++const LIST: [string, string, RegExp, boolean][] = [
++  ['the list', 'plan', /^event-driven builds on/, false],
++  ['a list that replaces', 'plan&replaces', /^event-driven builds on/, false],
++  ['the middle of a run', 'middle', /2 of 5, writing/, true],
++  ['a refusal', 'refused', /^Stopped at/, true],
++  ['a refused request', 'refusedRequest', /^Stopped at/, true],
++  ['no answer', 'noAnswer', /^No answer/, true],
++  ['no answer, with a problem', 'noAnswerProblem', /^No answer/, true],
++  ['the end', 'plan', /^All 5/, true],
++  ['the end of a run that replaced, with an activation affected', 'affected&replaces', /^All 5/, true],
++  ['a refusal for a pack removed meanwhile', 'gone', /^Stopped at/, true],
++  ['a list with a taken id', 'taken', /^event-driven builds on/, false],
++  ['a refusal of an id taken meanwhile', 'meanwhile', /^Stopped at/, true],
++];
++for (const [name, scene, heading, agree] of LIST) {
++  test(`list: no accessibility error in ${name}`, async ({ page }) => {
++    await page.goto(`/register?scene=${scene}`);
++    await page.getByRole('button', { name: /^(Register|Replace) with \d others?… event-driven$/ }).click();
++    if (agree) await page.locator('app-registration-list').getByRole('button', { name: /^Register (these )?\d packs/ }).click();
++    await expect(page.locator('app-registration-list h2').first()).toHaveText(heading, { timeout: 30_000 });
++    await expectTheme(page);
++    await page.waitForTimeout(500);
++    // Agreeing by mouse does not scroll, and axe cannot judge a row under the sticky header.
++    await page.evaluate(() => scrollTo(0, 0));
++    expect(await scan(page)).toEqual([]);
++  });
++}
++
++for (const [name, scene, heading] of [['a running run', 'middle', /2 of 5, writing/], ['a refusal', 'refused', /^Stopped at/]] as const) {
++  test(`list: no accessibility error in ${name} at 320 px`, async ({ page }) => {
++    await page.setViewportSize({ width: 320, height: 640 });
++    await page.goto(`/register?scene=${scene}`);
++    await page.getByRole('button', { name: /with \d others?… event-driven$/ }).click();
++    await button(page, 'Register these 5 packs').click();
++    await expect(page.locator('app-registration-list h2').first()).toHaveText(heading, { timeout: 30_000 });
++    await expectTheme(page);
++    await page.waitForTimeout(500);
++    await page.evaluate(() => scrollTo(0, 0));
++    const run = () => page.evaluate<AxeResults>(`${axe.source}\n;axe.run(document)`);
++    const results = await run();
++    console.log(name, 'violations', results.violations.map((v) => v.id), 'undecided', results.incomplete.map((v) => [v.id, v.nodes.length, [...new Set(v.nodes.flatMap((n) => n.any.map((c) => c.message)))]]));
++    expect(results.violations).toEqual([]);
++    expect(results.incomplete.map((v) => v.id)).toEqual(['color-contrast']);
++    if (scene === 'middle') {
++      await page.getByLabel('Table of the packs').evaluate((e) => e.removeAttribute('tabindex'));
++      expect((await run()).violations.map((v) => v.id)).toEqual(['scrollable-region-focusable']);
++    }
++  });
++}
++
++for (const width of [1280, 320]) {
++  test(`list: no accessibility error where another pack holds an id, before and after a run, at ${width} px`, async ({ page }) => {
++    await page.setViewportSize({ width, height: 900 });
++    const check = async () => {
++      await expect(page.locator('#reg-list-reason')).toHaveText('This list cannot be agreed to while another pack holds the id writing.');
++      await expect(page.getByRole('button', { name: /^Register these \d packs$/ })).toBeDisabled();
++      await expect(button(page, 'Ask Charter for event-driven alone')).toBeEnabled();
++      await expectTheme(page);
++      await page.waitForTimeout(500);
++      await page.evaluate(() => scrollTo(0, 0));
++      const results = await page.evaluate<AxeResults>(`${axe.source}\n;axe.run(document)`);
++      expect(results.violations).toEqual([]);
++      console.log(width, 'undecided', results.incomplete.map((v) => [v.id, v.nodes.length]));
++    };
++    await page.goto('/register?scene=taken');
++    await page.getByRole('button', { name: /with \d others?… event-driven$/ }).click();
++    await check();
++    await page.goto('/register?scene=meanwhile');
++    await page.getByRole('button', { name: /with \d others?… event-driven$/ }).click();
++    await button(page, 'Register these 5 packs').click();
++    await button(page, 'Show what is still missing').click({ timeout: 30_000 });
++    await check();
++  });
++}
++
++test('index: no accessibility error in a row whose id another pack holds', async ({ page }) => {
++  await page.goto('/register?scene=rowTaken');
++  const row = page.locator('app-index-table tbody tr').filter({ hasText: 'another pack holds this id' });
++  await expect(row.getByRole('button')).toHaveCount(1);
++  await expect(row.getByRole('button', { name: 'Preview event-driven' })).toHaveAccessibleDescription(/^No replacement is offered here\./);
++  await expectTheme(page);
++  await page.waitForTimeout(500);
++  expect(await scan(page)).toEqual([]);
++});
++
++const OWN: [string, string, 'help' | 'list' | 'end', number][] = [
++  ['the help for one', 'own', 'help', 1280],
++  ['the help for several', 'ownSeveral', 'help', 1280],
++  ['the help without the index', 'ownNoIndex', 'help', 1280],
++  ['its list', 'ownSeveral', 'list', 1280],
++  ['the end of its run', 'ownSeveral', 'end', 1280],
++  ['the end of its run, all held', 'ownHeld', 'end', 1280],
++  ['the end of its run, all held, narrow', 'ownHeld', 'end', 320],
++  ['the help for several, narrow', 'ownSeveral', 'help', 320],
++];
++for (const [name, scene, until, width] of OWN) {
++  test(`own pack: no accessibility error in ${name}`, async ({ page }) => {
++    await page.setViewportSize({ width, height: 800 });
++    await page.goto(`/register?scene=${scene}`);
++    await page.getByRole('tab', { name: 'A pack of your own' }).click();
++    await page.locator('app-registration-form input:not([type])').fill('acme');
++    await page.locator('input[type=file]').setInputFiles({ name: 'acme.tar.gz', mimeType: 'application/gzip', buffer: Buffer.from('x') });
++    await button(page.locator('app-registration-form'), 'Register').click();
++    await expect(page.locator('app-unheld-packs')).toBeVisible();
++    if (until !== 'help') await page.getByRole('button', { name: /^Show what/ }).click();
++    if (until === 'end') await page.locator('app-registration-list').getByRole('button', { name: /^Register/ }).click();
++    if (until !== 'help') await expect(page.locator('app-registration-list h2').first()).toHaveText(until === 'end' ? /^(Both|testing is)/ : /still to be registered$/, { timeout: 30_000 });
++    if (scene === 'ownHeld') {
++      await expect(page.locator('app-registration-list')).toContainText('Press Register to send acme again.');
++      await page.evaluate(() => scrollTo(0, 0));
++      if (width > 320) expect(await scan(page)).toEqual([]);
++      await button(page.locator('app-registration-list'), 'Close').click();
++      await expect(page.locator('app-registration-status')).toContainText('Charter now holds the packs named here. Press Register to send acme again.');
++      await page.screenshot({ path: `${process.env['SHOTS']}/axe-ownheld-${width}-${test.info().project.name}.png`, fullPage: true });
++    }
++    await expectTheme(page);
++    await page.waitForTimeout(500);
++    await page.evaluate(() => scrollTo(0, 0));
++    if (width > 320) return expect(await scan(page)).toEqual([]);
++    const results = await page.evaluate<AxeResults>(`${axe.source}\n;axe.run(document)`);
++    console.log(name, 'undecided', results.incomplete.map((v) => [v.id, v.nodes.map((n) => [n.target, n.any.map((c) => c.message)])].flat(3)));
++    expect(results.violations).toEqual([]);
++  });
++}
++
++for (const [scene, open] of [['plan', false], ['affected&replaces', true]] as const) {
++  test(`list: what changes for force is ${open ? 'open' : 'closed'}, and the keyboard turns it (${scene})`, async ({ page }) => {
++    await page.goto(`/register?scene=${scene}`);
++    await page.getByRole('button', { name: /with \d others?… event-driven$/ }).click();
++    await page.locator('app-registration-list').getByRole('button', { name: /^Register (these )?\d packs/ }).click();
++    const details = page.locator('app-registration-list details');
++    await expect(page.locator('app-registration-list h2').first()).toHaveText(/^All 5/, { timeout: 30_000 });
++    await expect(details).toHaveCount(1);
++    expect(await details.evaluate((d: HTMLDetailsElement) => d.open)).toBe(open);
++    await details.locator('summary').focus();
++    await page.keyboard.press('Enter');
++    expect(await details.evaluate((d: HTMLDetailsElement) => d.open)).toBe(!open);
++    await page.waitForTimeout(300);
++    await page.evaluate(() => scrollTo(0, 0));
++    expect(await scan(page)).toEqual([]);
++    await page.screenshot({ path: `${process.env['SHOTS']}/axe-force-${open}-${test.info().project.name}.png`, fullPage: true });
++  });
++}
++
++test('a single registration without an answer can be read again', async ({ page }) => {
++  await page.goto('/register?scene=single');
++  await page.locator('app-index-table').getByRole('button', { name: /held foundation|(Register|Replace)( new)? foundation/ }).first().click();
++  const again = page.locator('app-registration-status').getByRole('button', { name: 'Read it again' });
++  await expect(again).toBeVisible({ timeout: 30_000 });
++  await page.waitForTimeout(500);
++  await page.evaluate(() => scrollTo(0, 0));
++  expect(await scan(page)).toEqual([]);
++  await page.screenshot({ path: `${process.env['SHOTS']}/axe-single-${test.info().project.name}.png`, fullPage: true });
++});
++
++for (const scene of ['ownGone', 'ownGoneFails']) {
++  test(`own pack: no accessibility error while what is held is read after its refusal, and after (${scene})`, async ({ page }) => {
++    await page.goto(`/register?scene=${scene}`);
++    await page.getByRole('tab', { name: 'A pack of your own' }).click();
++    await page.locator('app-registration-form input:not([type])').fill('acme');
++    await page.locator('input[type=file]').setInputFiles({ name: 'acme.tar.gz', mimeType: 'application/gzip', buffer: Buffer.from('x') });
++    const send = button(page.locator('app-registration-form'), 'Register');
++    await send.focus();
++    await page.keyboard.press('Enter');
++    const status = page.locator('app-registration-status');
++    await expect(status).toContainText('Charter refused the registration', { timeout: 10_000 });
++    await expect(page.getByText('Reading what Charter holds again…')).toBeVisible();
++    await expect(status).not.toContainText('Charter now holds');
++    await expect(status.locator('#reg-status-heading')).toBeFocused();
++    if (scene === 'ownGone') await expect(page.locator('app-unheld-packs')).toBeVisible({ timeout: 10_000 });
++    else await expect(button(page, 'Read it again')).toBeVisible({ timeout: 10_000 });
++    await expect(status.locator('#reg-status-heading')).toBeFocused();
++    await expect(status).not.toContainText('Charter now holds');
++    await page.waitForTimeout(500);
++    await page.evaluate(() => scrollTo(0, 0));
++    expect(await scan(page)).toEqual([]);
++    await page.screenshot({ path: `${process.env['SHOTS']}/axe-${scene}-${test.info().project.name}.png`, fullPage: true });
++  });
++}
+diff --git a/web-ui/src/main.fixture.ts b/web-ui/src/main.fixture.ts
+index 2c11a18..cb279d1 100644
+--- a/web-ui/src/main.fixture.ts
++++ b/web-ui/src/main.fixture.ts
+@@ -5,6 +5,64 @@ import { App } from './app/app';
+ import { appConfig } from './app/app.config';
+ import { CharterPort } from './app/features/charter/data-access/charter-port';
+ import { FixtureCharterPort } from './app/features/charter/testing';
++import { unavailable, refused } from './app/features/charter/data-access/result';
++import { EVENT_DRIVEN_INDEX, HoldingFixturePort, LOST_ID, acmeMisses, type PackAnswers } from './app/features/charter/testing/registration-fixtures';
++
++const digest = { title: 'Pack source refused', status: 422, code: 'pack_source_refused', detail: 'digest_mismatch: not the named sha256.' };
++const scenes: Record<string, Record<string, PackAnswers>> = {
++  plan: {},
++  middle: { writing: { reads: [{ state: 'running' }] } },
++  refused: { refactoring: { reads: [{ state: 'refused', problem: digest }] } },
++  refusedRequest: { refactoring: { request: refused(digest) } },
++  noAnswer: { refactoring: { request: unavailable('charter', 'connection reset') } },
++  noAnswerProblem: { refactoring: { reads: [refused({ title: 'Internal error', status: 500, detail: 'Broken.' })] } },
++};
++const acme = (...names: string[]): Record<string, PackAnswers> => ({
++  acme: { reads: [{ state: 'refused', problem: acmeMisses(...names.map((n) => EVENT_DRIVEN_INDEX.index.packs.find((p) => p.name === n)!.descriptor_pack_id!), LOST_ID) }] },
++});
++scenes['own'] = acme('testing');
++scenes['ownSeveral'] = acme('testing', 'writing');
++scenes['ownNoIndex'] = acme('testing');
++scenes['ownHeld'] = { acme: { reads: [{ state: 'refused', problem: acmeMisses(EVENT_DRIVEN_INDEX.index.packs.find((p) => p.name === 'testing')!.descriptor_pack_id!) }] } };
++scenes['affected'] = {};
++scenes['ownGone'] = scenes['ownGoneFails'] = scenes['ownHeld'];
++scenes['taken'] = scenes['rowTaken'] = {};
++scenes['meanwhile'] = { writing: { request: refused({ title: 'Precondition Failed', status: 412 }) } };
++scenes['gone'] = { writing: { request: refused({ title: 'Pack dependency unknown', status: 422, code: 'pack_dependency_unknown', detail: 'A pack is missing.' }) } };
++scenes['single'] = { foundation: { request: unavailable('charter', 'connection reset') } };
++const scene = scenes[new URLSearchParams(location.search).get('scene') ?? ''];
++const port = scene ? new HoldingFixturePort(['foundation'], scene, location.search.includes('ownNoIndex') ? { openPacksIndex: unavailable('host', 'no route') } : {}) : new FixtureCharterPort();
++if (scene && location.search.includes('replaces')) (port as HoldingFixturePort).hold('event-driven', { registrationState: 'modified' });
++
++if (location.search.includes('ownGone')) {
++  const p = port as HoldingFixturePort;
++  p.hold('testing');
++  const send = p.registerFromArchive.bind(p);
++  const read = p.offering.bind(p);
++  p.registerFromArchive = (...args) => {
++    p.held.delete('testing');
++    p.offering = () => new Promise((resolve) => setTimeout(() => resolve(location.search.includes('Fails') ? (unavailable('charter', 'down') as never) : read()), 1500));
++    return send(...args);
++  };
++}
++if (location.search.includes('taken')) (port as HoldingFixturePort).hold('writing', { descriptorPackId: 'D-OTHER' });
++if (location.search.includes('rowTaken')) (port as HoldingFixturePort).hold('event-driven', { descriptorPackId: 'D-OTHER' });
++if (location.search.includes('meanwhile')) {
++  const p = port as HoldingFixturePort;
++  const send = p.registerFromSource.bind(p);
++  p.registerFromSource = (source, ...args) => {
++    if (source.packId === 'writing') p.hold('writing', { descriptorPackId: 'D-OTHER' });
++    return send(source, ...args);
++  };
++}
++if (location.search.includes('affected')) {
++  const read = port.registration.bind(port);
++  port.registration = async (id) => {
++    const r = await read(id);
++    if (r.kind === 'ok' && r.data.result) Object.assign(r.data.result.notices as object, { activationsAffected: ['my-project'] });
++    return r;
++  };
++}
+ 
+ /**
+  * The real application answered from fixtures, for the browser checks: no
+@@ -14,6 +72,6 @@ import { FixtureCharterPort } from './app/features/charter/testing';
+ bootstrapApplication(
+   App,
+   mergeApplicationConfig(appConfig, {
+-    providers: [{ provide: CharterPort, useValue: new FixtureCharterPort() }],
++    providers: [{ provide: CharterPort, useValue: port }],
+   }),
+ ).catch((err) => console.error(err));

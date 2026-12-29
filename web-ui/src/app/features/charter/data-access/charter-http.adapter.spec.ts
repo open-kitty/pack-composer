@@ -48,6 +48,42 @@ describe('CharterHttpAdapter', () => {
     expect(await adapter.offering()).toEqual({ kind: 'refused', status: 400, problem });
   });
 
+  const busy = { title: 'Service Unavailable', status: 503, code: 'registration_busy' };
+  const delays: [string | undefined, string | undefined][] = [
+    ['5', '5'],
+    ['0', '0'],
+    ['Wed, 21 Oct 2026 07:28:00 GMT', 'Wed, 21 Oct 2026 07:28:00 GMT'],
+    ['-1', undefined],
+    ['1.5', undefined],
+    ['soon 1', undefined],
+    ['5, 5', undefined],
+    ['Wed, 21 Oct 2026 07:28:00 GMT, 5', undefined],
+    [undefined, undefined],
+  ];
+  for (const [sent, kept] of delays) {
+    it(`keeps Retry-After ${sent ?? '(absent)'} on a refusal as ${kept ?? 'nothing'}`, async () => {
+      const { adapter } = adapterAnswering(async () => respond(503, busy, sent === undefined ? {} : { 'retry-after': sent }));
+      const result = await adapter.offering();
+      expect(result).toMatchObject({ kind: 'refused', status: 503 });
+      expect(result.kind === 'refused' && result.problem).toEqual(busy);
+      expect(result.kind === 'refused' && result.retryAfter).toBe(kept);
+    });
+  }
+
+  it('keeps Retry-After on a refusal without a problem body', async () => {
+    const { adapter } = adapterAnswering(async () => respond(429, {}, { 'retry-after': '5' }));
+    expect(await adapter.offering()).toMatchObject({ kind: 'refused', status: 429, retryAfter: '5' });
+  });
+
+  it("never says Charter asked to wait for the host's own refusal", async () => {
+    const problem = { title: 'Operation not offered by this host', status: 405, code: 'host_operation_not_offered' };
+    const { adapter } = adapterAnswering(async () =>
+      respond(405, problem, { 'x-pack-composer-host': 'host_operation_not_offered', 'retry-after': '5' }),
+    );
+    const result = await adapter.offering();
+    expect(result).toEqual({ kind: 'refused', status: 405, problem });
+  });
+
   it('says Charter is unavailable when the host cannot reach it, rather than empty', async () => {
     const { adapter } = adapterAnswering(async () =>
       respond(

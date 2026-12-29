@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#18": {
+      "evidence_ref": "Held match: a73a8ad, 3114928, 064245c (WP01). Retry-After: 23ac87a, 9f73f06 (WP02). Web 115/115, host 20/20.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Registration display: match held packs by descriptor id; surface Retry-After",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

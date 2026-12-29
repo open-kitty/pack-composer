@@ -13,9 +13,10 @@ export type LoadingIndicatorMode = 'spinner' | 'skeleton';
   imports: [HlmSpinnerImports, HlmSkeletonImports],
   host: {
     class: 'inline-flex',
-    role: 'status',
-    '[attr.aria-busy]': 'true',
-    '[attr.aria-label]': 'label()',
+    '[attr.role]': "quiet() ? null : 'status'",
+    '[attr.aria-busy]': "quiet() ? null : 'true'",
+    '[attr.aria-label]': 'quiet() ? null : label()',
+    '[attr.aria-hidden]': "quiet() ? 'true' : null",
   },
   template: `
     @if (mode() === 'spinner') {
@@ -44,6 +45,9 @@ export class LoadingIndicator {
 
   /** When true, show the label text next to the spinner. */
   readonly showLabel = input(true);
+
+  /** Set where words beside it already say what is going on: then it is only drawn, and announces nothing. */
+  readonly quiet = input(false);
 
   /** Number of skeleton rows when mode is skeleton. */
   readonly skeletonCount = input(3);

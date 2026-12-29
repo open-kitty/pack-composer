@@ -1,0 +1,39 @@
+{
+  "accept_commit": "eaaac0cb4a880861792274a03ca580a9420e0cbe",
+  "acceptance_history": [
+    {
+      "accept_commit": "eaaac0cb4a880861792274a03ca580a9420e0cbe",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-29T19:00:34.479161+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "9cd942b9e8e7a59813c8ae7d811a95a821f4be06",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, with tests beside the code."
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-29T19:00:34.479161+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "9cd942b9e8e7a59813c8ae7d811a95a821f4be06",
+  "baseline_merge_commit": "f0aa2ec24a42955153ed579b7c4c6a259eb77610",
+  "contracts": "none",
+  "contracts_rationale": "No interface is defined or changed; the mission changes what the page offers and says.",
+  "created_at": "2026-12-29T18:24:25.158430+00:00",
+  "flattened": false,
+  "friendly_name": "No false replace",
+  "merged_at": "2026-12-29T19:00:53.562586+00:00",
+  "merged_commit": "f0aa2ec24a42955153ed579b7c4c6a259eb77610",
+  "mid8": "01MB1GQQ",
+  "mission_id": "01MB1GQQ8483TVBPPGS62J4T00",
+  "mission_number": 2,
+  "mission_slug": "no-false-replace-01MB1GQQ",
+  "mission_type": "software-dev",
+  "purpose_context": "A row of the index offers Replace when Charter holds a pack of the same name, even when both descriptor ids are known and differ. The row will say so, offer no write, keep Preview and say what a person can do.",
+  "purpose_tldr": "The Register page no longer offers to replace a pack that is another pack.",
+  "slug": "no-false-replace-01MB1GQQ",
+  "status_phase": "1",
+  "target_branch": "claude/mission-no-false-replace",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

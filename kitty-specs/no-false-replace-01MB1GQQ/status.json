@@ -1,0 +1,54 @@
+{
+  "event_count": 7,
+  "last_event_id": "01MB1JTH7N1X7TSC9D15K7W50R",
+  "materialized_at": "2026-12-29T19:00:53.621978+00:00",
+  "mission_number": "2",
+  "mission_slug": "no-false-replace-01MB1GQQ",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 1,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB1JTH7N1X7TSC9D15K7W50R",
+      "last_transition_at": "2026-12-29T19:00:53.621978+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Red first on the unfixed code: 8 failed, 73 passed in registration.spec.ts, all assertion failures, e.g. expected [ 'Preview foundation', …(1) ] to deeply equal [ 'Preview foundation' ]. Green after bf0232c: web 170 of 170, host 20 of 20, build without warnings. Checked on the built page with Charter rc.10.",
+        "Approved by a fresh reviewer: red first repeated (9 assertion failures on the old code), 170 of 170 after, nine mutations tried and none survived. Two style nits folded."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/no-false-replace-01MB1GQQ/tasks/WP01-no-replacement-of-another-pack/review-cycle-1.md",
+        "reference": "review-cycle://no-false-replace-01MB1GQQ/WP01-no-replacement-of-another-pack/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 13286,
+      "shell_pid_created_at": "1798569108.37",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done"
+      }
+    }
+  }
+}

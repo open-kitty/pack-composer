@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#8": {
+      "evidence_ref": "Packages WP01 to WP05 and second-opinion.md. Built; the packages passed review. Acceptance waits for the answer on depends_on.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": "Design and build. Not accepted yet: the question to the Architect about following depends_on is open.",
+      "source_file": null,
+      "title": "Automatic parent pack resolution and download",
+      "verdict": "in-mission",
+      "wp": "WP04"
+    }
+  },
+  "schema_version": 1
+}

@@ -27,6 +27,7 @@ before(async () => {
         'content-type': 'application/json',
         etag: '"sha256:abc"',
         'charter-contract-version': '0.2.0-rc.10',
+        'retry-after': '5',
         'set-cookie': 'leak=1',
       });
       res.end(JSON.stringify({ ok: true }));
@@ -95,6 +96,7 @@ test('Charter headers the interface needs come back; others do not', async () =>
   const res = await request('GET', '/api/charter/activations/a');
   assert.equal(res.headers.etag, '"sha256:abc"');
   assert.equal(res.headers['charter-contract-version'], '0.2.0-rc.10');
+  assert.equal(res.headers['retry-after'], '5');
   assert.equal(res.headers['set-cookie'], undefined);
   // A forwarded answer never runs as a document in the host's origin.
   assert.equal(res.headers['content-security-policy'], "sandbox; default-src 'none'");

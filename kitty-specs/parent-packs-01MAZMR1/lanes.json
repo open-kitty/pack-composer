@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "mission_slug": "parent-packs-01MAZMR1",
+  "mission_id": "01MAZMR1NZQWXN1A87M10X08YY",
+  "mission_branch": "claude/mission-8-parent-packs",
+  "target_branch": "claude/mission-8-parent-packs",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01",
+        "WP02",
+        "WP03",
+        "WP04",
+        "WP05"
+      ],
+      "write_scope": [
+        "README.md",
+        "docs/architecture.md",
+        "web-ui/src/app/features/charter/organisms/index-table.spec.ts",
+        "web-ui/src/app/features/charter/organisms/index-table.ts",
+        "web-ui/src/app/features/charter/organisms/index.ts",
+        "web-ui/src/app/features/charter/organisms/problem-view.ts",
+        "web-ui/src/app/features/charter/organisms/registration-list.spec.ts",
+        "web-ui/src/app/features/charter/organisms/registration-list.ts",
+        "web-ui/src/app/features/charter/organisms/registration-status.ts",
+        "web-ui/src/app/features/charter/organisms/unheld-packs.spec.ts",
+        "web-ui/src/app/features/charter/organisms/unheld-packs.ts",
+        "web-ui/src/app/features/charter/pages/registration-list.spec.ts",
+        "web-ui/src/app/features/charter/pages/registration-own-pack.spec.ts",
+        "web-ui/src/app/features/charter/pages/registration.page.ts",
+        "web-ui/src/app/features/charter/state/registration-follow.spec.ts",
+        "web-ui/src/app/features/charter/state/registration-follow.ts",
+        "web-ui/src/app/features/charter/state/registration-list.spec.ts",
+        "web-ui/src/app/features/charter/state/registration-list.ts",
+        "web-ui/src/app/features/charter/state/registration-run.spec.ts",
+        "web-ui/src/app/features/charter/state/registration-run.ts",
+        "web-ui/src/app/features/charter/state/registration.state.ts",
+        "web-ui/src/app/features/charter/state/unheld-packs.spec.ts",
+        "web-ui/src/app/features/charter/state/unheld-packs.ts",
+        "web-ui/src/app/features/charter/testing/index.ts",
+        "web-ui/src/app/features/charter/testing/registration-fixtures.ts",
+        "web-ui/src/app/ui/loading-indicator.ts"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-29T01:22:57.182540+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "8a56dfd335a10b878bed8d6531c4c94b3432d408"
+}

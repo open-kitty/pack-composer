@@ -1,0 +1,78 @@
+schema_version: 1.0.0
+mission: software-dev
+profile: comprehensive
+answers:
+  project_intent: >-
+    Pack Composer is a human interface to Charter, the service that holds Spec Kitty governance. It shows what Charter
+    answers and submits what the person intends. It keeps no registry, composes no packs, predicts nothing and decides
+    nothing: Charter does. It is a local tool for one operator. A change is good when that person understands better what
+    Charter says, or can state an intention more safely.
+  languages_frameworks: >-
+    web-ui: Angular 22 with standalone components and signals, strict TypeScript, Tailwind and spartan-ng, tests in
+    Vitest. host: plain Node.js 22 or later as ES modules, without dependencies, tests in node:test. Stay inside these.
+    A new runtime dependency is the operator's decision.
+  testing_requirements: >-
+    Test first. A fix starts with a test that fails on the old code for the right reason, and that proof is recorded.
+    Tests check what a person sees or what goes over the wire, not how the code is built. Never skip, weaken or delete a
+    test to get a green run. There is no coverage target, because nothing here measures coverage; reviewers ask whether
+    breaking the code would break a test.
+  quality_gates: >-
+    The web UI builds without budget warnings; web UI and host tests pass from a clean npm ci; every commit passes by
+    itself; axe reports nothing new on the pages touched. All of this is run locally. CI repeats only the checks in
+    .github/workflows/ci.yml, on the head commit. A result that was not
+    measured is reported as not verified.
+  review_policy: >-
+    The reviewer is never the implementer. Every work package gets a fresh review; the whole change then gets the landing
+    pass, with at least one reviewer on correctness and one on design. Findings of every size are folded, unless one is
+    large or needs the operator. The operator and the maintainer decide on merging; an agent never merges.
+  performance_targets: >-
+    Stay within the bundle budgets in web-ui/angular.json. No other target is set.
+  deployment_constraints: >-
+    Runs locally, on Linux, macOS and Windows. The host listens on loopback only and refuses any other host name. It
+    speaks to a local Charter service.
+  documentation_policy: >-
+    docs/architecture.md holds the rules of the code, README.md what the product does and how to run it. A change of
+    behaviour updates both in the same commit. Write plainly, impact first. Keep Charter's own terms exact: pack,
+    offering, activation, registration, revision, precondition, refused, unavailable. "Charter" is the service; this file
+    is "the project charter".
+  risk_boundaries: >-
+    The costliest failures are replacing or changing something in Charter that the person did not see, showing a state
+    Charter did not give, and letting the token out of the host. When a precondition or an answer is missing, send nothing
+    and say so. Content of packs is untrusted.
+  amendment_process: >-
+    Change the project charter in a pull request, with the reason. When it disagrees with AGENT.md, web-ui/AGENTS.md or
+    docs/architecture.md, stop and ask; then correct whichever is wrong.
+  exception_policy: >-
+    Only the operator grants an exception. Record it with its reason in the mission and in the pull request. When the same
+    exception comes back, change the rule.
+selected_paradigms:
+- atomic-design
+- specification-by-example
+selected_directives:
+- DIRECTIVE_001
+- DIRECTIVE_003
+- DIRECTIVE_010
+- DIRECTIVE_024
+- DIRECTIVE_025
+- DIRECTIVE_030
+- DIRECTIVE_032
+- DIRECTIVE_033
+- DIRECTIVE_034
+- DIRECTIVE_036
+- DIRECTIVE_037
+- DIRECTIVE_041
+- DIRECTIVE_044
+- DIRECTIVE_045
+- DIRECTIVE_046
+- DIRECTIVE_047
+- DIRECTIVE_050
+- DIRECTIVE_051
+- DIRECTIVE_052
+- DIRECTIVE_053
+- RECONCILE_CHANGE_SCOPE_TENSIONS
+available_tools:
+- git
+- spec-kitty
+- npm
+- node
+- vitest

@@ -1,0 +1,79 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-29T00:56:53.535618Z",
+      "decision_id": "01MAZMSNGZGQPDT8R050EW6SX3",
+      "final_answer": "One agreed list: show every missing pack, ask once, register in order, stop at the first refusal",
+      "input_key": "direction",
+      "mission_id": "01MAZMR1NZQWXN1A87M10X08YY",
+      "mission_slug": "parent-packs-01MAZMR1",
+      "opened_by": "cli",
+      "options": [
+        "One agreed list: show every missing pack, ask once, register in order, stop at the first refusal",
+        "One at a time: show the next missing pack, each registration is its own press",
+        "Ask Charter first: dry runs build the list from Charter's refusals, then ask once",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "How much may one click do when packs a pack builds on are missing?",
+      "rationale": "The user saw the pictures and approved the screens, as relayed by the orchestrator on 2026-12-29.",
+      "resolved_at": "2026-12-29T01:14:42.187717Z",
+      "resolved_by": "operator",
+      "slot_key": "specify.flow.direction",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T00:56:57.943337Z",
+      "decision_id": "01MAZMSSTQYSNMGCZJ0S8BBXVF",
+      "final_answer": null,
+      "input_key": "index_dependency_walk",
+      "mission_id": "01MAZMR1NZQWXN1A87M10X08YY",
+      "mission_slug": "parent-packs-01MAZMR1",
+      "opened_by": "cli",
+      "options": [
+        "Yes: names and published order only, never versions or ranges; amend the document",
+        "No: use only what Charter's refusals name",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "May the page follow the dependency names an index publishes to list what is missing, and may docs/architecture.md say so?",
+      "rationale": "docs/architecture.md allows labelling dependencies and nothing more, so the operator decides. Recommended: yes, with the line written down.",
+      "resolved_at": "2026-12-29T00:57:00.208382Z",
+      "resolved_by": null,
+      "slot_key": "specify.boundary.index-lists-dependencies",
+      "status": "deferred",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T00:57:02.622418Z",
+      "decision_id": "01MAZMSYCYQ2JND7PHS6RHKP28",
+      "final_answer": "Yes, as a label beside the unchanged refusal only",
+      "input_key": "own_pack_ids",
+      "mission_id": "01MAZMR1NZQWXN1A87M10X08YY",
+      "mission_slug": "parent-packs-01MAZMR1",
+      "opened_by": "cli",
+      "options": [
+        "Yes: only for the two codes that mean a pack is not held, beside the unchanged refusal",
+        "No: show the refusal alone until Charter gives the ids as a field",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "May the page recognise descriptor ids inside the sentence of Charter's refusal, to say which index pack they are?",
+      "rationale": "The user approved the own-pack screen, as relayed by the orchestrator on 2026-12-29. The page decides nothing from the ids.",
+      "resolved_at": "2026-12-29T01:14:44.396228Z",
+      "resolved_by": "operator",
+      "slot_key": "specify.own-pack.recognise-ids",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MAZMR1NZQWXN1A87M10X08YY",
+  "version": 1
+}

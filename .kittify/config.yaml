@@ -1,0 +1,15 @@
+project:
+  uuid: d7b538c5-7ea2-4bde-98f3-0d1944bfd135
+  slug: pack-composer
+  node_id: b805cd5cee74
+  build_id: c331489d-0e8e-5042-9c38-1d2ab1b73c67
+vcs:
+  type: git
+agents:
+  available:
+  - claude
+  auto_commit: true
+  lint_on_edit: false
+languages:
+- typescript
+charter: .kittify/charter/charter.yaml

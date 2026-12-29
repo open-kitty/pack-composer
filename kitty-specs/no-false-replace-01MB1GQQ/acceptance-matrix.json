@@ -1,0 +1,59 @@
+{
+  "mission_slug": "no-false-replace-01MB1GQQ",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'says another pack holds the id, offers no replacement, \u2026'; red on the unfixed code. Seen on the built page with Charter rc.10.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T18:50:00.326327+00:00",
+      "notes": "A row whose two descriptor ids are known and differ has no replace or register button."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: the words of the row, with and without the sentence about Preview, and 'offers to register once the other pack is gone'. Removal tried through the API of Charter rc.10.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T18:50:03.490023+00:00",
+      "notes": "That row says what a person can do, and that the other pack is not removed here."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: Preview is sent at the held revision and Charter's refusal is shown as it came. Charter rc.10 answers 422 to it on the built page.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T18:50:06.531603+00:00",
+      "notes": "Preview stays on that row, is sent at the held revision, and Charter's answer is shown as it came."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: 'shows the held descriptor id when a pack of your own would replace one'; red on the unfixed code.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T18:50:09.582957+00:00",
+      "notes": "The notice for a pack of your own says that Charter must accept it, and how to compare the ids where the held one is known."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/registration.spec.ts: same pack, no readable descriptor id, held elsewhere and unknown holdings keep their buttons; 171 of 171 web tests.",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T18:50:12.594465+00:00",
+      "notes": "Every other row, and a held pack without a readable descriptor id, offers what it offered before."
+    }
+  ],
+  "negative_invariants": []
+}

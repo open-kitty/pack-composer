@@ -1,0 +1,54 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-28T18:25:10.071155Z",
+      "decision_id": "01MAYYCCXQ1JSYBWDTGEWYAPG7",
+      "final_answer": "Say so with both descriptor ids, leave the replace button enabled, and let Charter refuse",
+      "input_key": "other_pack_offer",
+      "mission_id": "01MAYYAS24BKDBTC37FG7WRK72",
+      "mission_slug": "registration-held-match-01MAYYAS",
+      "opened_by": "cli",
+      "options": [
+        "Say so, withhold register, keep preview",
+        "Say so, leave register to Charter",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": true,
+      "question": "What does a row offer when Charter holds a different pack under the index name?",
+      "rationale": "docs/architecture.md: the page does not predict whether Charter will allow a write.",
+      "resolved_at": "2026-12-28T18:50:34.524320Z",
+      "resolved_by": "operator",
+      "slot_key": "specify.offer.other-pack-under-name",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-28T18:25:11.690517Z",
+      "decision_id": "01MAYYCEGAWH52NY8ZVHJGQPHQ",
+      "final_answer": "Fix the stale revisions here, in its own commit with its own test; the 412 of an accepted job stays with it",
+      "input_key": "stale_revisions_scope",
+      "mission_id": "01MAYYAS24BKDBTC37FG7WRK72",
+      "mission_slug": "registration-held-match-01MAYYAS",
+      "opened_by": "cli",
+      "options": [
+        "Fix here in its own commit",
+        "Report separately",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": true,
+      "question": "Is the held revision that is not read again after a 412 or a replacement fixed in this mission?",
+      "rationale": "Decided by the operator.",
+      "resolved_at": "2026-12-28T18:50:36.229305Z",
+      "resolved_by": "operator",
+      "slot_key": "specify.scope.stale-revisions",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MAYYAS24BKDBTC37FG7WRK72",
+  "version": 1
+}

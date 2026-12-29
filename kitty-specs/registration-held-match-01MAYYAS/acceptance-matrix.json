@@ -1,0 +1,119 @@
+{
+  "mission_slug": "registration-held-match-01MAYYAS",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration.spec.ts: 'shows the same pack as held, and offers to replace it'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:11.676430+00:00",
+      "notes": "also seen against a locally built Charter with the real v0.6.0 index"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration.spec.ts: 'says another pack holds the id, and still offers to replace it'; 'shows Charter's refusal to replace another pack as it came'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:57:37.014019+00:00",
+      "notes": "Also seen against a locally built Charter: 422 validation_failed, shown unchanged"
+    },
+    {
+      "criterion_id": "FR-002a",
+      "description": "Verify FR-002a is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration.spec.ts: 'shows the held descriptor id when a pack of your own would replace one'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:17.956158+00:00",
+      "notes": "also seen against a locally built Charter with the real v0.6.0 index"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration.spec.ts: 'names the id the pack is held under, and only ever creates from that row'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:20.910828+00:00",
+      "notes": "also seen against a locally built Charter with the real v0.6.0 index; Charter refused the second copy with 409 registration_conflict"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration.spec.ts: 'says when the identity could not be compared'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:23.808727+00:00",
+      "notes": "Automated test only"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration.spec.ts: 'previews at the held revision of the pack id, whatever the descriptor id'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:26.754096+00:00",
+      "notes": "also seen against a locally built Charter with the real v0.6.0 index"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration.spec.ts: 'names the new revision after a stale refusal / after a replacement'; 'keeps the rows, and sends nothing, while what Charter holds is read again'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:29.709937+00:00",
+      "notes": "also seen against a locally built Charter with the real v0.6.0 index, for a real 412"
+    },
+    {
+      "criterion_id": "FR-006a",
+      "description": "Verify FR-006a is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "registration.spec.ts: 'treats an accepted registration refused with 412 as stale'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:32.694408+00:00",
+      "notes": "Automated test only"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "pages.spec.ts: 'A refused write that names a delay', three writes",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:35.618580+00:00",
+      "notes": "Seen for a registration against a locally built Charter: a real 503 with Retry-After 5"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "charter-http.adapter.spec.ts: 'keeps Retry-After ... on a refusal as ...'",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:38.555454+00:00",
+      "notes": "Charter sends whole seconds; the date form is tested only"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "pages.spec.ts: one write after 6 seconds, for all three writes",
+      "pass_fail": "pass",
+      "verified_by": "orchestrator",
+      "verified_at": "2026-12-28T18:48:41.487304+00:00",
+      "notes": "One request in 12 seconds after a real 503"
+    }
+  ],
+  "negative_invariants": []
+}

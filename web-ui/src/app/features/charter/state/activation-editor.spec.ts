@@ -30,6 +30,12 @@ describe('activation intents', () => {
     expect(outcome).toEqual({ kind: 'refused', label: 'Unselect directive D', problem, stale: false });
   });
 
+  it('carries how long Charter asked to wait', async () => {
+    const port = new FixtureCharterPort({ selectArtifact: refused({ title: 'Busy', status: 503 }, '5') });
+    const outcome = await performIntent(port, 'a', '"e"', FIXTURES.activation.config, { type: 'select', kind: 'directive', artifactId: 'D' });
+    expect(outcome).toMatchObject({ kind: 'refused', retryAfter: '5' });
+  });
+
   it('sends only the options chosen with a preset', async () => {
     const port = new FixtureCharterPort();
     await performIntent(port, 'a', '"e"', FIXTURES.activation.config, { type: 'applyPreset', presetId: 'minimal', force: false, replace: true });
