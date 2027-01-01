@@ -159,6 +159,34 @@ export class ActivationState {
   readonly outcome = signal<ActivationOutcome | null>(null);
   /** How often the activation and the list had been reloaded when that was told. */
   private readonly toldAt = signal({ activation: 0, list: 0 });
+  /** The stale answer told when the person came back to its activation, if that is the one told. */
+  private readonly toldOnReturn = signal<ActivationOutcome | null>(null);
+  /**
+   * The outcome as the page tells it. A stale answer told on return says, once
+   * the read on return has brought the activation (or Charter's list), that it
+   * was read since; it then keeps saying so. While that read is under way, or
+   * when it fails, the answer asks to read again as any other.
+   */
+  readonly notice = linkedSignal<{ outcome: ActivationOutcome | null; since: 'activation' | 'list' | null }, ActivationOutcome | null>({
+    source: () => ({ outcome: this.outcome(), since: this.readOnReturn() }),
+    computation: ({ outcome, since }, previous) => {
+      const kept = previous?.source.outcome === outcome ? previous.value?.readSince : undefined;
+      const readSince = kept ?? since;
+      return outcome && readSince ? { ...outcome, readSince } : outcome;
+    },
+  }).asReadonly();
+  /** What the read on return brought for a stale answer told then: nothing is asked for again in between. */
+  private readonly readOnReturn = computed<'activation' | 'list' | null>(() => {
+    const outcome = this.toldOnReturn();
+    if (!outcome || outcome !== this.outcome()) return null;
+    const { activation, list } = this.toldAt();
+    if (this.activation.reloads() !== activation || this.list.reloads() !== list) return null;
+    const read = this.activation.view();
+    if (read.status === 'loading' || read.refreshing) return null;
+    if (read.data) return 'activation';
+    const listed = this.list.view();
+    return outcome.fromList && listed.status !== 'loading' && !listed.refreshing && listed.data ? 'list' : null;
+  });
 
   /**
    * Whether the list and what a person goes by beside it may be of different
@@ -226,11 +254,12 @@ export class ActivationState {
   /**
    * Whether the outcome is a stale write and what that was made from has been
    * read again: asked for after the outcome was told, and answered. After a
-   * delete at the revision of Charter's list, the list counts as well.
+   * delete at the revision of Charter's list, the list counts as well. One
+   * told on return as read since asks for nothing, so no read takes it away.
    */
   readonly staleReread = computed(() => {
-    const outcome = this.outcome();
-    if (outcome?.kind !== 'refused' || !outcome.stale) return false;
+    const outcome = this.notice();
+    if (outcome?.kind !== 'refused' || !outcome.stale || outcome.readSince) return false;
     const { activation, list } = this.toldAt();
     if (readSince(this.activation, activation)) return true;
     return !!outcome.fromList && !this.activation.view().refreshing && readSince(this.list, list);
@@ -239,7 +268,7 @@ export class ActivationState {
   /** Shows an activation, with the answer that came for it while another one was shown. */
   select(activationId: string): void {
     if (activationId !== this.activationId()) {
-      this.tell(this.untold.get(activationId) ?? null);
+      this.tell(this.untold.get(activationId) ?? null, true);
       this.untold.delete(activationId);
       this.listStartedOver.set(false);
     }
@@ -288,8 +317,9 @@ export class ActivationState {
     }
   }
 
-  private tell(outcome: ActivationOutcome | null): void {
+  private tell(outcome: ActivationOutcome | null, onReturn = false): void {
     this.toldAt.set(untracked(() => ({ activation: this.activation.reloads(), list: this.list.reloads() })));
+    this.toldOnReturn.set(onReturn && outcome?.kind === 'refused' && outcome.stale ? outcome : null);
     this.outcome.set(outcome);
   }
 

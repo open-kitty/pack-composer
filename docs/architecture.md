@@ -95,7 +95,10 @@ Rules the code keeps:
   activation has been read again, by whichever button, and stays when that fails; after a delete at the revision of
   Charter's list, reading that list again is enough. No other notice goes by reading. An answer is told only on the
   page of the activation it is about, and only that one is read again. If the page shows another activation by then, it
-  keeps the answer until it shows the right one again; once the page is left, the answer is lost. A done delete or
+  keeps the answer until it shows the right one again; once the page is left, the answer is lost. A stale answer kept
+  so is told on return as already read, without asking to read again, once that return has read the activation (or the
+  list); it then stays until dismissed. While that read is under way, or when it fails, it asks to read again as any
+  other. A done delete or
   create leads only a person who is still there to the next page. The page offers select or unselect, exclude or
   reactivate, by what the stored document lists; it does not predict whether Charter will allow it.
 - **Registration names a precondition too.** The page reads the offering, then each pack it lists and the pack each

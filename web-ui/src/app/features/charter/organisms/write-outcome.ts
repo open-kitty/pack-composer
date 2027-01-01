@@ -8,7 +8,8 @@ import { ProblemView } from './problem-view';
 /**
  * How the last write ended, in Charter's terms: what it applied and cleared,
  * what it skipped and warned of; or its refusal. A stale revision asks the
- * person to read the activation again; nothing is retried.
+ * person to read the activation again, unless the page has read it since;
+ * nothing is retried.
  */
 @Component({
   selector: 'app-write-outcome',
@@ -63,12 +64,21 @@ import { ProblemView } from './problem-view';
           <div class="flex flex-col gap-2">
             @if (o.stale) {
               <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-caution-border bg-caution-surface p-3 text-sm" role="alert">
-                @if (o.fromList) {
-                  <span>The activation is no longer at the revision Charter's list gave. Nothing was deleted. Read it again, then decide.</span>
-                } @else {
-                  <span>The activation changed since this page read it. Nothing was written. Read it again, then decide.</span>
+                <span>
+                  @if (o.fromList) {
+                    The activation is no longer at the revision Charter's list gave. Nothing was deleted.
+                  } @else {
+                    The activation changed since this page read it. Nothing was written.
+                  }
+                  @switch (o.readSince) {
+                    @case ('activation') { The page has read it again since; decide on what it shows now. }
+                    @case ('list') { The page has read Charter's list again since; decide on what it shows now. }
+                    @default { Read it again, then decide. }
+                  }
+                </span>
+                @if (!o.readSince) {
+                  <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
                 }
-                <button hlmBtn size="sm" type="button" (click)="reread.emit()">Read it again</button>
               </div>
             }
             <app-problem-view [problem]="o.problem" [retryAfter]="o.retryAfter" [context]="o.label + ' was refused'" />

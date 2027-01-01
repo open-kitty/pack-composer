@@ -18,8 +18,12 @@ export type WriteOutcome =
   | { kind: 'refused'; label: string; problem: Problem; stale: boolean; retryAfter?: string }
   | { kind: 'unavailable'; label: string; reason: string };
 
-/** A write to an activation. `fromList`: it named the revision Charter's list gave, not that of a read of the activation. */
-export type ActivationOutcome = WriteOutcome & { readonly fromList?: true };
+/**
+ * A write to an activation. `fromList`: it named the revision Charter's list gave, not that of a read of the activation.
+ * `readSince`: a stale answer that came while another activation was shown, told on return after the page read the
+ * activation, or Charter's list, again.
+ */
+export type ActivationOutcome = WriteOutcome & { readonly fromList?: true; readonly readSince?: 'activation' | 'list' };
 
 interface IntentEntry<I extends ActivationIntent> {
   label: (intent: I) => string;

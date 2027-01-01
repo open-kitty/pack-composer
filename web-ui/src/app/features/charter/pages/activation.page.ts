@@ -109,7 +109,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
       @if (state.busy()) {
         <p class="text-muted-foreground text-sm">Asking Charter…</p>
       }
-      @if (state.outcome(); as outcome) {
+      @if (state.notice(); as outcome) {
         <app-write-outcome [outcome]="outcome" (reread)="state.reloadAll()" (dismiss)="closeNotice()" />
       }
     </div>

@@ -20,6 +20,8 @@ const listAt = (revision: string): Result<ActivationList> => ok({ items: [{ acti
 
 const STALE = 'The activation changed since this page read it. Nothing was written.';
 const STALE_IN_LIST = "The activation is no longer at the revision Charter's list gave. Nothing was deleted.";
+const READ_SINCE = 'The page has read it again since; decide on what it shows now.';
+const READ_SINCE_LIST = "The page has read Charter's list again since; decide on what it shows now.";
 
 describe('The notice that a write was made from an old state', () => {
   let harness: RouterTestingHarness;
@@ -200,20 +202,90 @@ describe('The notice that a write was made from an old state', () => {
     expect(text()).not.toContain(STALE);
   });
 
-  it('is told to a person who comes back to the activation, and goes once it is read again', async () => {
-    await open();
-    // An earlier reading does not count for what is told later.
-    await press('Read again');
-    let answer!: () => void;
-    vi.mocked(port.excludeArtifact).mockImplementation(() => new Promise((resolve) => (answer = () => resolve(NOT_CURRENT))));
-    await press(EXCLUDE());
-    await goTo('two');
-    answer();
-    await settle();
-    await goTo('one');
-    expect(text()).toContain(STALE);
-    await press('Read again');
-    expect(text()).not.toContain(STALE);
+  describe('whose answer came while the person was on another activation', () => {
+    const notice = () => page().querySelector('app-write-outcome');
+    const asksToRead = () => !!notice() && Array.from(notice()!.querySelectorAll('button')).some((b) => nameOf(b) === 'Read it again');
+    let answer!: (result?: Result<unknown>) => void;
+
+    /** Excludes, goes to another activation, and lets Charter refuse the write as stale there. */
+    async function refusedWhileAway(how: 'exclude' | 'delete' = 'exclude'): Promise<void> {
+      await open();
+      // An earlier reading does not count for what is told later.
+      await press('Read again');
+      const late = () => new Promise((resolve) => (answer = (result = NOT_CURRENT) => resolve(result as never)));
+      if (how === 'exclude') {
+        vi.mocked(port.excludeArtifact).mockImplementation(late as never);
+        await press(EXCLUDE());
+      } else {
+        vi.mocked(port.deleteActivation).mockImplementation(late as never);
+        await press('Delete');
+        await press('Delete', document.querySelector('hlm-alert-dialog-content')!);
+      }
+      await goTo('two');
+      answer();
+      await settle();
+      expect(text()).not.toContain(STALE);
+    }
+
+    it('is told on return as read since, without asking to read again, and stays until dismissed', async () => {
+      await refusedWhileAway();
+      held = [];
+      activation = at('sha256:bbb');
+      await goTo('one');
+      // Not claimed before the read on return is answered.
+      expect(text()).toContain(STALE);
+      expect(text()).not.toContain(READ_SINCE);
+      await answerReads();
+      expect(text()).toContain(STALE);
+      expect(text()).toContain(READ_SINCE);
+      expect(asksToRead()).toBe(false);
+      await press('Read again');
+      expect(text()).toContain(READ_SINCE);
+      await press('Dismiss', notice()!);
+      expect(text()).not.toContain(STALE);
+
+      change = CHANGED;
+      await press(EXCLUDE());
+      expect(vi.mocked(port.excludeArtifact).mock.calls.at(-1)?.[3]).toBe('"sha256:bbb"');
+    });
+
+    it('still asks to read it again when the read on return fails, and goes once it is read', async () => {
+      await refusedWhileAway();
+      activation = NO_ANSWER;
+      await goTo('one');
+      expect(text()).toContain(STALE);
+      expect(text()).not.toContain(READ_SINCE);
+      expect(asksToRead()).toBe(true);
+      activation = at('sha256:bbb');
+      await press('Read it again', notice()!);
+      expect(text()).not.toContain(STALE);
+    });
+
+    it('about the revision of Charter\'s list is told on return as read since, once the list is read', async () => {
+      activation = UNSERVED;
+      await refusedWhileAway('delete');
+      await goTo('one');
+      expect(text()).toContain(STALE_IN_LIST);
+      expect(text()).toContain(READ_SINCE_LIST);
+      expect(asksToRead()).toBe(false);
+      await press('Dismiss', notice()!);
+      expect(text()).not.toContain(STALE_IN_LIST);
+    });
+
+    it('is told as any other when it comes after the person is back, and goes once it is read again', async () => {
+      await open();
+      vi.mocked(port.excludeArtifact).mockImplementation(() => new Promise((resolve) => (answer = () => resolve(NOT_CURRENT as never))));
+      await press(EXCLUDE());
+      await goTo('two');
+      await goTo('one');
+      answer();
+      await settle();
+      expect(text()).toContain(STALE);
+      expect(text()).not.toContain(READ_SINCE);
+      expect(asksToRead()).toBe(true);
+      await press('Read it again', notice()!);
+      expect(text()).not.toContain(STALE);
+    });
   });
 
   for (const [what, answer, words] of [
