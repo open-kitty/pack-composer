@@ -264,7 +264,12 @@ describe('The notice that a write was made from an old state', () => {
     it('about the revision of Charter\'s list is told on return as read since, once the list is read', async () => {
       activation = UNSERVED;
       await refusedWhileAway('delete');
+      held = [];
       await goTo('one');
+      // Not claimed before the read on return is answered.
+      expect(text()).toContain(STALE_IN_LIST);
+      expect(text()).not.toContain(READ_SINCE_LIST);
+      await answerReads();
       expect(text()).toContain(STALE_IN_LIST);
       expect(text()).toContain(READ_SINCE_LIST);
       expect(asksToRead()).toBe(false);
