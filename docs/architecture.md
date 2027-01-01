@@ -42,8 +42,8 @@ Rules the code keeps:
 
 - **The page of an artefact under an activation shows only what Charter answered.** What is missing has no row: it is
   never shown there as "no", a dash or an empty value. Charter answers an asset without state, reason, required and
-  enforcement. 0.2.0-rc.10 also answers a mission type without these, and without policy, revision and fingerprint. The
-  page takes the ids it needs from its own address.
+  enforcement. Contract 0.2.0-rc.10 (release `service-v0.1.0-rc.10`) also answers a mission type without these, and
+  without policy, revision and fingerprint. The page takes the ids it needs from its own address.
 - **A port never throws.** Every call returns `ok` (with the entity tag, when Charter answered one), `refused`
   (Charter's problem, unchanged) or `unavailable` (the host, Charter or the network could not answer). Unavailable is
   never shown as empty.
