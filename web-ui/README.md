@@ -1,7 +1,7 @@
 # Pack Composer web UI
 
-The Angular application of Pack Composer. See the [repository README](../README.md) to run it with the host and a
-local Charter, and [docs/architecture.md](../docs/architecture.md) for how it is arranged.
+The Angular application of Pack Composer. See [Run Pack Composer locally](../docs/guides/run-locally.md) to run it with the host and
+a local Charter, and [docs/architecture.md](../docs/architecture.md) for how it is arranged.
 
 ```bash
 npm ci
