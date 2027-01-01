@@ -88,12 +88,13 @@ describe('The body of an item', () => {
     expect(el.textContent).toContain("Charter's answer names no lifecycle for this mission type.");
   });
 
-  it("comes first, and what neither the kind names nor the page's header says follows it", () => {
+  it("comes first, and what neither the kind names nor the page's header says follows it; its name is the page's title", () => {
     const el = render(PROFILE);
     expect(headingsOf(el)).toEqual(['Agent profile', 'Governance it links to', "Also in Charter's answer"]);
     expect(el.querySelector('section')?.textContent).toContain('Java Jenny');
     expect(lastSectionOf(el)).toContain('implementer-ivan');
     for (const word of ['sha256:3f1b', 'sha256:9e8d', 'Reason', 'Policy', 'Completeness']) expect(el.textContent).not.toContain(word);
+    expect(titleOf(PROFILE)).toBe('Java Jenny');
   });
 
   it('is followed by nothing when the rest of the answer is empty', () => {
@@ -132,9 +133,5 @@ describe('The body of an item', () => {
     expect(headingsOf(el)).toEqual(['Content']);
     expect(el.textContent).toContain('Mind the gap.');
     expect(el.textContent).toContain('Platform 9');
-  });
-
-  it('gives the page its name where the kind has no title', () => {
-    expect(titleOf(PROFILE)).toBe('Java Jenny');
   });
 });
