@@ -71,8 +71,8 @@ import { ProblemView } from './problem-view';
                     The activation changed since this page read it. Nothing was written.
                   }
                   @switch (o.readSince) {
-                    @case ('activation') { The page has read it again since; decide on what it shows now. }
-                    @case ('list') { The page has read Charter's list again since; decide on what it shows now. }
+                    @case ('activation') { The page has read it again; decide on what it shows now. }
+                    @case ('list') { The page has read Charter's list again; decide on what it shows now. }
                     @default { Read it again, then decide. }
                   }
                 </span>

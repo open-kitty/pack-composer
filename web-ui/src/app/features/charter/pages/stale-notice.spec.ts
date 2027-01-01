@@ -20,8 +20,8 @@ const listAt = (revision: string): Result<ActivationList> => ok({ items: [{ acti
 
 const STALE = 'The activation changed since this page read it. Nothing was written.';
 const STALE_IN_LIST = "The activation is no longer at the revision Charter's list gave. Nothing was deleted.";
-const READ_SINCE = 'The page has read it again since; decide on what it shows now.';
-const READ_SINCE_LIST = "The page has read Charter's list again since; decide on what it shows now.";
+const READ_SINCE = 'The page has read it again; decide on what it shows now.';
+const READ_SINCE_LIST = "The page has read Charter's list again; decide on what it shows now.";
 
 describe('The notice that a write was made from an old state', () => {
   let harness: RouterTestingHarness;
