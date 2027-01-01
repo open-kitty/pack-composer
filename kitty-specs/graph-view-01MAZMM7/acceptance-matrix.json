@@ -1,0 +1,119 @@
+{
+  "mission_slug": "graph-view-01MAZMM7",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Every relation the graph holds for a node is shown, and what the graph leaves out is said",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/relations.spec.ts, organisms/node-relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:26.851330+00:00",
+      "notes": "Compared with the edges for every node of three recorded graphs"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Choosing a neighbour and going back work, each node with its own address",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/relations.page.spec.ts, web-ui/e2e/relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:29.396844+00:00",
+      "notes": "Also tried against a real Charter"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Every node is listed by kind and found by part of its id or of a directive's title",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/node-list.spec.ts, pages/relations.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:31.831650+00:00",
+      "notes": "Also tried against a real Charter"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Relations are reached from an activation and an artefact, and lead back only where Charter gives a link",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/relations.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:34.172527+00:00",
+      "notes": "Glossaries included"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "A tension shows its condition, reason and what reconciles it",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/node-relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:36.622888+00:00",
+      "notes": "No recorded tension has a condition; that part rests on an answer made by hand"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "A version in force names the packs whose versions it replaced",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/relations.spec.ts, organisms/node-relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:39.012588+00:00",
+      "notes": "Rests on answers made by hand from the contract"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "The picture shows which pack builds on which, and both directions in words for the chosen one",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/pack-picture.spec.ts, web-ui/e2e/relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:41.391935+00:00",
+      "notes": "All 41 dependencies of 19 packs"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "The five states and the three special ones are told apart",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/relations.page.spec.ts, web-ui/e2e/relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:43.738206+00:00",
+      "notes": " "
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Every fact is text and every action is done by keyboard",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/e2e/relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:46.135739+00:00",
+      "notes": "Not tried with a real screen reader"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "A group above 15 is cut to 12, with its number and a way to show all",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/node-list.spec.ts, node-relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:48.523655+00:00",
+      "notes": " "
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Titles of directives stand beside their ids, and missing titles are told",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/relations.state.spec.ts, pages/relations.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T04:31:50.883921+00:00",
+      "notes": " "
+    }
+  ],
+  "negative_invariants": []
+}

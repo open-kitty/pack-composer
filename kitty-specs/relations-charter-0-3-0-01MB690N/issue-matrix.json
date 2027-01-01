@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#5": {
+      "evidence_ref": "WP01 and red-proof.md",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Graph visualization of pack contents (relations and picture of pull request 39), after the landing review",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}

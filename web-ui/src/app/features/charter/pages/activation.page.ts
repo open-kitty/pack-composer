@@ -1,5 +1,5 @@
 import { Component, ElementRef, Injector, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 
@@ -44,6 +44,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
     SkippedReportView,
     StructuredValue,
     TensionsReportView,
+    RouterLink,
     HlmButtonImports,
     HlmTabsImports,
   ],
@@ -73,6 +74,7 @@ import { ActivationState, type ActivationIntent, type ActivationOutcome, type Li
         </app-charter-view-frame>
       </div>
       <div class="flex flex-wrap gap-2">
+        <a hlmBtn variant="outline" size="sm" [routerLink]="['/activations', activationId(), 'relations']">Relations</a>
         <button hlmBtn variant="outline" size="sm" type="button" (click)="state.reloadAll()">Read again</button>
         <button hlmBtn variant="destructive" size="sm" type="button" [appHoldFocus]="!state.canDelete()" (pressed)="askDelete()">Delete</button>
       </div>

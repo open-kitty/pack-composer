@@ -42,8 +42,8 @@ flowchart TB
 |---|---|---|
 | `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs, a button that keeps the focus while it is unavailable | helm primitives (`libs/ui`), the Angular CDK |
 | `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
-| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
-| `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
+| `features/charter/state/` | Feature-local state on signals: provided by the page that uses it, plus the connection context | the port |
+| `features/charter/organisms/` | Domain organisms: the offering table, the picture of the packs, the list of what is in force, the relations of one artefact, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
 | `layout/` | The shell: navigation, theme, connection status | state (connection only) |
@@ -132,15 +132,35 @@ Rules the code keeps:
   the activation called `new`.
 - **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
   global store and no event bus.
+- **Relations are Charter's edges.** The relations page reads Charter's graph of an activation once per visit, and
+  again only when asked. For a chosen artefact or step it shows every edge that starts or ends there, under Charter's
+  own word. It joins nothing over several steps. The graph holds only what is in force, and the page says so. When the
+  graph has no link to an artefact, the page says that; it does not show it as one without relations. When Charter
+  calls the graph `partial`, the page says that something may be missing. Lines are decoration: headings and lists say
+  the same.
+- **Titles of directives are a second read, and may be missing.** The graph gives ids only. The page reads the titles
+  after the graph. If all or some cannot be read, the page says so and why, and offers to read them again. Everything
+  else works by id. The page says that no title matches only when Charter calls its answers complete, or does not say,
+  and each title belongs to a node.
+- **The picture of the packs is placed by the dependencies they declare,** and by nothing else. It reads them from both
+  ends, so a pack also says what needs it. A pack stands to the right of every pack it depends on, unless they need each
+  other in a circle, which Charter refuses today. Charter also composes over `parent_pack`, but the offering names no
+  parent, and not what a refused pack depends on. The page says so and does not guess.
+- **Every page loads what an `index.ts` exports.** So what only one page needs, and is large, is imported from its own
+  file and not exported there: the relations and the picture of the packs.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form, a mission type, a
   list with a next page, the note that a list and its page may not match, and the reason at the top of an activation
   whose facts are refused. `web-ui/e2e/focus-while-changing.spec.ts` checks where the focus is while something is
-  changed, and runs axe on the page while it says "Asking Charter…".
-  Not checked: the theme menu, other loading states, empty, unavailable and re-reading states, other refusals, the
-  reason below a partly read list, failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
-  closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
-  `web-ui/e2e/accessibility.spec.ts`.
+  changed, and runs axe on the page while it says "Asking Charter…". Not checked, except as the next point says: the
+  theme menu, other loading states, empty, unavailable and re-reading states, other refusals, the reason below a
+  partly read list, failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not
+  hold (such as refused closures, linked governance, write warnings or the violations in a refusal). A new page or tab
+  must be added to `web-ui/e2e/accessibility.spec.ts`.
+- **The relations and the picture of the packs are checked further,** in `web-ui/e2e/relations.spec.ts`. With axe, in a
+  wide and a narrow window: the relations also when the answer is empty, refused, missing or partial, the picture plain,
+  with a chosen pack and with one the offering does not list. Without it: where the lines end, the ways by keyboard, and
+  that the relations of one among 762 nodes are drawn within a second.
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
   enlarged text.
 - **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
@@ -185,9 +205,10 @@ A person reads something again with "Read again" or a button in a section; the p
 - **It is seen.** A section that is read again says so above what it shows, in every state but loading. Screen readers
   hear it once for the whole page. When the reading ends in the same refusal or outage as before, they hear that too.
 - **No request to read is dropped.** One made while the same thing is still being read waits for that read, and the
-  older answer is not shown. A paged list starts anew at once instead. Two presses are exceptions: one on the next
-  page's button while that page is read, and one on "Read again" in the note that a list and its page may not match
-  while the page is read. Each button says that it is unavailable then.
+  older answer is not shown. A paged list starts anew at once instead. Three presses are exceptions: one on the next
+  page's button while that page is read, one on "Read again" in the note that a list and its page may not match while
+  the page is read, and one on "Read titles again" while the titles are read. Each button says that it is unavailable
+  then.
 - **A list keeps its length.** Read again, a paged list brings as many rows as the person had loaded, in no more
   requests than before. It asks for them in as few requests as it can, at most 200 rows in each. The old rows
   stay until all new ones are in, so rows from before and after a change do not mix (a pack's list has two exceptions,
@@ -200,6 +221,8 @@ A person reads something again with "Read again" or a button in a section; the p
   section, or to the button that asks again now. The page does not scroll, except to a tab that a closed notice hands
   the focus to, and focus that is elsewhere is left alone.
   A section that has the focus is a group with a name for screen readers, only for that time.
+  On the page of relations the focus goes to the page's heading instead, and the page scrolls as far as the heading
+  needs to be seen.
 - **The next page of a list is asked for in place.** Below the list stands one button. It stays while the page is read,
   keeps the focus and says that it is unavailable, because a press does nothing then. The reason stays too when the page
   could not be read before. When rows come, focus that was on the button goes to the first of them.

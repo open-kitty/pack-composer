@@ -1,0 +1,49 @@
+{
+  "accept_commit": "cca2d757a8819fb66dc808a3f3cd5cc504cce7d2",
+  "acceptance_history": [
+    {
+      "accept_commit": "cca2d757a8819fb66dc808a3f3cd5cc504cce7d2",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-31T15:23:56.959190+00:00",
+      "accepted_by": "system",
+      "accepted_from_commit": "2025400569366052aa1949adbc8f96a82603b6ad",
+      "path_conventions_waived": {
+        "reason": "The repository keeps its code in web-ui/src and host/src, and its web UI tests beside the code"
+      }
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-31T15:23:56.959190+00:00",
+  "accepted_by": "system",
+  "accepted_from_commit": "2025400569366052aa1949adbc8f96a82603b6ad",
+  "baseline_merge_commit": "b648edc667aade73d4381a48af36256a12d8a5ae",
+  "contracts": "none",
+  "contracts_rationale": "No interface to Charter or the host changes; what Charter 0.3.0 answers is in research.md.",
+  "create_return_branch": "claude/round-2-39",
+  "created_at": "2026-12-31T14:45:40.845639+00:00",
+  "flattened": false,
+  "friendly_name": "Relations with Charter 0.3.0",
+  "merged_at": "2026-12-31T15:24:09.906340+00:00",
+  "merged_commit": "5271ae4c059b7ab95e17ad2b4c810764ca390516",
+  "mid8": "01MB690N",
+  "mission_base_sha": "b648edc667aade73d4381a48af36256a12d8a5ae",
+  "mission_id": "01MB690N04SRM3YNA58J5ZXJR5",
+  "mission_number": 4,
+  "mission_slug": "relations-charter-0-3-0-01MB690N",
+  "mission_type": "software-dev",
+  "purpose_context": "The landing review of the relations page found that it loses titles and pages of most artefacts with Charter 0.3.0, says that no title matches, and does not model how complete an answer is; and that one browser check fails now and then. This mission repairs these.",
+  "purpose_tldr": "The relations of an activation follow the links and the completeness Charter 0.3.0 gives, and their browser checks are stable.",
+  "slug": "relations-charter-0-3-0-01MB690N",
+  "target_branch": "claude/round-2-39",
+  "topology": "single_branch",
+  "topology_decision": {
+    "code_lane_count": 1,
+    "from": "single_branch",
+    "rule": "wp_count_le_2",
+    "target_protected": false,
+    "to": "single_branch",
+    "wp_count": 1
+  },
+  "topology_settled": true,
+  "topology_source": "default"
+}

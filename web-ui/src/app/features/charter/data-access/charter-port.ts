@@ -25,6 +25,7 @@ import type {
   SkippedReport,
   TensionsReport,
 } from './charter.models';
+import type { EffectiveGraph } from './graph.models';
 import type { Result } from './result';
 
 /** What the host says about itself: never the token, only whether it has one. */
@@ -38,6 +39,8 @@ export interface EffectiveQuery {
   kind?: string;
   state?: string;
   pageCursor?: string;
+  /** Asks for each artefact's body with it. */
+  include?: 'body';
   pageSize?: number;
 }
 
@@ -73,6 +76,8 @@ export abstract class CharterPort {
    * force add. A skill is answered as its pack declares it.
    */
   abstract effectiveBody(activationId: string, kind: string, artifactId: string): Promise<Result<ArtifactEnvelope>>;
+  /** What is in force under an activation and the relations among it, in one answer. */
+  abstract effectiveGraph(activationId: string): Promise<Result<EffectiveGraph>>;
   abstract tensions(activationId: string): Promise<Result<TensionsReport>>;
   abstract skipped(activationId: string): Promise<Result<SkippedReport>>;
 

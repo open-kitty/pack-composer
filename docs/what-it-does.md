@@ -16,12 +16,16 @@ registry, composes no packs and decides nothing. This is what it does today:
 
 - **Connect**: which Charter answers, its service and contract versions, and whether the host holds a token.
 - **Browse the offering**: the packs Charter holds, in its order, with their registration state and dependencies, and
-  the pack closures Charter refuses.
+  the pack closures Charter refuses. The packs can also be shown as a picture of which pack depends on which. A chosen
+  pack names the dependencies it declares and the listed packs that declare it.
 - **Browse a pack**: its artefacts by kind (directives, tactics, agent profiles, skills, mission types and the rest),
   its presets and its document; an artefact's body and references; a mission type's steps and lifecycle, in the order
   Charter gives them.
 - **Inspect activations**: the effective set, with each artefact's state, reason, pack, requirement, policy and
   enforcement; the activation's packs, tensions, skipped report and stored document.
+- **Follow relations**: for each artefact or mission step in force, what points at it and what it points at, with
+  Charter's word for each relation. Tensions come with their reason and with what reconciles them, as far as Charter
+  names it. Start from an activation, from an artefact, or from a list that is searched by id or by a directive's title.
 - **Administer activations**: create one over packs from the offering; change the packs it builds on; select,
   unselect, exclude and reactivate artefacts; apply a pack's preset (with Charter's `force` and `replace` options);
   delete it. Every write names the revision the page read (`If-Match`). A stale revision is refused by Charter and

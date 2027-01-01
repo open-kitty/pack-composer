@@ -435,33 +435,50 @@ export interface EffectiveKey {
   artifactId: string;
 }
 
+function sameKey(a: EffectiveKey | undefined, b: EffectiveKey | undefined): boolean {
+  return a?.activationId === b?.activationId && a?.kind === b?.kind && a?.artifactId === b?.artifactId;
+}
+
 /** One artefact under an activation: Charter's effective answer, and the pack's body of it. */
 @Injectable()
 export class EffectiveArtifactState {
   private readonly port = inject(CharterPort);
-  private readonly key = signal<EffectiveKey | undefined>(undefined);
+  // Both keys are compared by value, so that only another artefact, or another
+  // pack, is a new read; anything else keeps the answer that is shown.
+  private readonly key = signal<EffectiveKey | undefined>(undefined, { equal: sameKey });
 
   readonly effective = charterResource({
     params: () => this.key(),
     load: (k) => this.port.effectiveArtifact(k.activationId, k.kind, k.artifactId),
   });
+  private readonly bodyKey = computed(
+    () => {
+      const k = this.key();
+      const packId = this.effective.view().data?.packId;
+      return k && packId ? { ...k, packId } : undefined;
+    },
+    { equal: (a, b) => sameKey(a, b) && a?.packId === b?.packId },
+  );
   /**
    * The body: as in force under the activation for the kinds Charter answers
    * one for, otherwise from the pack Charter names as holding the winner.
    */
   readonly body = charterResource({
-    params: () => {
-      const k = this.key();
-      const packId = this.effective.view().data?.packId;
-      return k && packId ? { ...k, packId } : undefined;
-    },
+    params: () => this.bodyKey(),
     load: (p) =>
       EFFECTIVE_BODY_KINDS.has(p.kind)
         ? this.port.effectiveBody(p.activationId, p.kind, p.artifactId)
         : this.port.packArtifact(p.packId, p.kind, p.artifactId),
   });
 
-  select(key: EffectiveKey): void {
+  /** Without a key there is nothing to read, and the answer before is gone. */
+  select(key: EffectiveKey | undefined): void {
     this.key.set(key);
+  }
+
+  /** Reads the artefact and its body once more; what is shown stays until the answers are in. */
+  readAgain(): void {
+    this.effective.reload();
+    this.body.reload();
   }
 }

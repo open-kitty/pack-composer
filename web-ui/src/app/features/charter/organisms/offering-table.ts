@@ -4,6 +4,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { ToneBadge } from '../../../ui';
 import type { OfferingPack } from '../data-access/charter.models';
+import { linkPacks } from './pack-links';
 import { toneOf } from './tones';
 
 /**
@@ -47,8 +48,8 @@ import { toneOf } from './tones';
                 <app-tone-badge [label]="row.pack.registrationState" [tone]="tone(row.pack.registrationState)" />
               </td>
               <td hlmTd class="text-xs">
-                @for (dep of row.deps; track dep.label) {
-                  <span class="mr-2 inline-block font-mono">{{ dep.label }}<span class="text-muted-foreground">{{ dep.range ? ' ' + dep.range : '' }}</span></span>
+                @for (dep of row.dependsOn; track dep.name) {
+                  <span class="mr-2 inline-block font-mono">{{ dep.name }}<span class="text-muted-foreground">{{ dep.range ? ' ' + dep.range : '' }}</span></span>
                 } @empty {
                   <span class="text-muted-foreground">—</span>
                 }
@@ -63,16 +64,7 @@ import { toneOf } from './tones';
 export class OfferingTable {
   readonly packs = input.required<OfferingPack[]>();
 
-  protected readonly rows = computed(() => {
-    const byDescriptor = new Map(this.packs().map((p) => [p.descriptorPackId, p.packId]));
-    return this.packs().map((pack) => ({
-      pack,
-      deps: pack.dependsOn.map((d) => ({
-        label: byDescriptor.get(d.descriptorPackId) ?? d.descriptorPackId,
-        range: d.range,
-      })),
-    }));
-  });
+  protected readonly rows = computed(() => linkPacks(this.packs()));
 
   protected tone = toneOf;
 }

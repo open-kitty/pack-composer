@@ -1,0 +1,59 @@
+{
+  "mission_slug": "relations-charter-0-3-0-01MB690N",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T15:23:39.945732+00:00",
+      "notes": "Red proof: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/relations.state.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T15:23:41.639457+00:00",
+      "notes": "Red proof: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/organisms/node-list.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T15:23:43.263361+00:00",
+      "notes": "Red proof: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/relations.page.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T15:23:44.921539+00:00",
+      "notes": "Red proof: see red-proof.md"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/relations.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T15:23:46.608308+00:00",
+      "notes": "Red proof: see red-proof.md"
+    }
+  ],
+  "negative_invariants": []
+}

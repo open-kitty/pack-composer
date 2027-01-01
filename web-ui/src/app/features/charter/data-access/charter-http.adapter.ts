@@ -28,6 +28,7 @@ import type {
   SkippedReport,
   TensionsReport,
 } from './charter.models';
+import type { EffectiveGraph } from './graph.models';
 import { CharterPort, type EffectiveQuery, type HostInfo } from './charter-port';
 import { ok, refused, unavailable, type Result } from './result';
 
@@ -273,6 +274,7 @@ export class CharterHttpAdapter extends CharterPort {
     if (query.kind) params.set('kind', query.kind);
     if (query.state) params.set('state', query.state);
     if (query.pageCursor) params.set('pageCursor', query.pageCursor);
+    if (query.include) params.set('include', query.include);
     if (query.pageSize) params.set('pageSize', String(query.pageSize));
     const qs = params.toString();
     return this.get<EffectiveArtifactPage>(
@@ -293,6 +295,9 @@ export class CharterHttpAdapter extends CharterPort {
   }
   override effectiveBody(activationId: string, kind: string, artifactId: string) {
     return this.get<ArtifactEnvelope>(`/activations/${enc(activationId)}/artifacts/${enc(kind)}/${enc(artifactId)}`);
+  }
+  override effectiveGraph(activationId: string) {
+    return this.get<EffectiveGraph>(`/activations/${enc(activationId)}/graph`);
   }
   override tensions(activationId: string) {
     return this.get<TensionsReport>(`/activations/${enc(activationId)}/tensions`);

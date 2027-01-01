@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "#5": {
+      "evidence_ref": "The relations of what is in force under an activation, and a picture of which pack builds on which. 287 unit, 20 host and 98 browser tests pass; tried against a real Charter.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Graph visualization of pack contents",
+      "verdict": "fixed",
+      "wp": "WP04"
+    }
+  },
+  "schema_version": 1
+}

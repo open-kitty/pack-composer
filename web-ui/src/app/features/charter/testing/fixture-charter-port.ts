@@ -27,7 +27,9 @@ import type {
   SkippedReport,
   TensionsReport,
 } from '../data-access/charter.models';
+import type { EffectiveGraph } from '../data-access/graph.models';
 import { ok, refused, type Result } from '../data-access/result';
+import { directiveTitles, graphArtifact, graphOf, recordedOffering } from './fixture-graphs';
 
 /** Fixtures shaped like the answers of a running Charter 0.3.0. */
 export const FIXTURES = {
@@ -152,7 +154,7 @@ export class FixtureCharterPort extends CharterPort {
     super();
   }
 
-  private answer<T>(method: keyof CharterPort, args: unknown[], fallback: Result<T>): Promise<Result<T>> {
+  private answer<T>(method: keyof CharterPort, args: unknown[], fallback: Result<T> | Promise<Result<T>>): Promise<Result<T>> {
     this.calls.push({ method, args });
     const override = this.answers[method] as Result<T> | undefined;
     return Promise.resolve(override ?? fallback);
@@ -178,7 +180,7 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<ServiceInfo>('info', [], ok(FIXTURES.info));
   }
   override offering() {
-    return this.answer<Offering>('offering', [], ok(FIXTURES.offering));
+    return this.answer<Offering>('offering', [], recordedOffering() ?? ok(FIXTURES.offering));
   }
   override kinds() {
     return this.answer<KindTaxonomy>('kinds', [], ok(FIXTURES.kinds));
@@ -219,16 +221,24 @@ export class FixtureCharterPort extends CharterPort {
     return this.answer<ActivationPackList>('activationPacks', [activationId], ok({ packs: [FIXTURES.offering.packs[0]] }));
   }
   override effectiveArtifacts(activationId: string, query: EffectiveQuery = {}) {
-    return this.answer<EffectiveArtifactPage>('effectiveArtifacts', [activationId, query], ok(EFFECTIVE_WITH_UNREADABLE));
+    return this.answer<EffectiveArtifactPage>(
+      'effectiveArtifacts',
+      [activationId, query],
+      query.kind === 'directive' && query.include === 'body' ? directiveTitles(activationId, query) : ok(EFFECTIVE_WITH_UNREADABLE),
+    );
   }
   override effectiveArtifact(activationId: string, kind: string, artifactId: string) {
     const item = [...FIXTURES.effective.items, MISSION_TYPE_STANDING].find((i) => i.kind === kind && i.artifactId === artifactId);
     return this.answer<EffectiveArtifactDetail>(
       'effectiveArtifact',
       [activationId, kind, artifactId],
-      item
-        ? ok({ ...item, activationId, revision: 'sha256:aaa', governanceFingerprint: 'sha256:fff' })
-        : refused({ title: 'Artifact not found', status: 404, code: 'artifact_not_found' }),
+      graphArtifact(activationId, kind, artifactId, item).then(
+        (detail) =>
+          detail ??
+          (item
+            ? ok({ ...item, activationId, revision: 'sha256:aaa', governanceFingerprint: 'sha256:fff' })
+            : refused({ title: 'Artifact not found', status: 404, code: 'artifact_not_found' })),
+      ),
     );
   }
   override effectiveBody(activationId: string, kind: string, artifactId: string) {
@@ -236,6 +246,9 @@ export class FixtureCharterPort extends CharterPort {
       return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], this.effectiveMissionType(artifactId));
     }
     return this.answer<ArtifactEnvelope>('effectiveBody', [activationId, kind, artifactId], ok({ kind, id: artifactId, packId: 'foundation', ...(kind === 'agent_profile' && { completeness: 'complete' }), [memberOf(kind)]: { name: artifactId } }));
+  }
+  override effectiveGraph(activationId: string) {
+    return this.answer<EffectiveGraph>('effectiveGraph', [activationId], graphOf(activationId));
   }
   override tensions(activationId: string) {
     return this.answer<TensionsReport>('tensions', [activationId], ok({ ...FIXTURES.tensions, activationId }));

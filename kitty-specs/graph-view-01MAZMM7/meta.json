@@ -1,0 +1,39 @@
+{
+  "accept_commit": "666f16c2365b0d18e318f01a798708aca05571f5",
+  "acceptance_history": [
+    {
+      "accept_commit": "666f16c2365b0d18e318f01a798708aca05571f5",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T04:32:35.755936+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "8c4477f440526294676ca4e788f7f941d1b866a7",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, each with its own tests"
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T04:32:35.755936+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "8c4477f440526294676ca4e788f7f941d1b866a7",
+  "baseline_merge_commit": "aa6ff026fc60c0c92ed7a15e1da17f8690f4a9ee",
+  "contracts": "none",
+  "contracts_rationale": "The mission reads Charter's published contract and adds no interface of its own.",
+  "created_at": "2026-12-29T00:53:55.697105+00:00",
+  "flattened": false,
+  "friendly_name": "See how artefacts and packs relate",
+  "merged_at": "2026-12-29T04:32:49.951782+00:00",
+  "merged_commit": "aa6ff026fc60c0c92ed7a15e1da17f8690f4a9ee",
+  "mid8": "01MAZMM7",
+  "mission_id": "01MAZMM79MQ1KPH93NGXW64FW0",
+  "mission_number": 2,
+  "mission_slug": "graph-view-01MAZMM7",
+  "mission_type": "software-dev",
+  "purpose_context": "People infer from flat lists how directives, tactics, procedures, mission steps and profiles relate and how packs build on each other. This mission adds a read-only view that shows it from Charter's own answers, equally usable by keyboard and screen reader. The operator chose the direction from pictures before anything was built.",
+  "purpose_tldr": "A read-only picture of how artefacts in force relate and how packs build on each other.",
+  "slug": "graph-view-01MAZMM7",
+  "status_phase": "1",
+  "target_branch": "claude/mission-5-graph-view",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}

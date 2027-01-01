@@ -1,5 +1,7 @@
 import type { Routes } from '@angular/router';
 
+import { relationsTitle } from './state/urn';
+
 /** The Charter administration feature (Pack Composer). Every page is lazy. */
 export const CHARTER_ROUTES: Routes = [
   { path: '', pathMatch: 'full', title: 'Connection', loadComponent: () => import('./pages/connection.page').then((m) => m.ConnectionPage) },
@@ -22,6 +24,13 @@ export const CHARTER_ROUTES: Routes = [
     path: 'activations/:activationId',
     title: 'Activation',
     loadComponent: () => import('./pages/activation.page').then((m) => m.ActivationPage),
+  },
+  {
+    path: 'activations/:activationId/relations',
+    // The query names the node, so the title follows the query too.
+    title: (route) => relationsTitle(route.queryParams),
+    runGuardsAndResolvers: 'pathParamsOrQueryParamsChange',
+    loadComponent: () => import('./pages/relations.page').then((m) => m.RelationsPage),
   },
   {
     path: 'activations/:activationId/:kind/:artifactId',

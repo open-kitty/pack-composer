@@ -84,6 +84,8 @@ export interface RefusedClosure {
 }
 
 export interface Offering {
+  /** `partial` exactly when `refusedClosures` lists something. Older services do not say. */
+  completeness?: string;
   packs: OfferingPack[];
   refusedClosures?: RefusedClosure[];
   _links?: Links;
@@ -235,6 +237,8 @@ export interface EffectiveArtifactPage {
   activationId: string;
   revision: string;
   governanceFingerprint: string;
+  /** `complete`, or `partial` when something is missing. Older services do not say. */
+  completeness?: string;
   summary?: EffectiveSummary;
   items: EffectiveArtifact[];
   /** The effective list names its paging pageInfo (a pack's artefact list names it page). */

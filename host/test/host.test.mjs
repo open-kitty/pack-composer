@@ -172,6 +172,9 @@ test('the page and its assets are served; unknown routes fall back to the page',
   const route = await request('GET', '/packs/foundation');
   assert.equal(route.status, 200);
   assert.match(route.body, /<title>pc<\/title>/);
+  const dotted = await request('GET', '/activations/my.project/relations?node=directive:a.b');
+  assert.equal(dotted.status, 200);
+  assert.match(dotted.body, /<title>pc<\/title>/);
   const missing = await request('GET', '/assets/nope.js');
   assert.equal(missing.status, 404);
 });

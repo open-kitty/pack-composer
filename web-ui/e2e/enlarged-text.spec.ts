@@ -16,8 +16,21 @@ const PAGES = [
   NEW,
   '/activations/my-project',
   '/activations/my-project/directive/DIRECTIVE_001',
+  '/activations/my-project/relations',
+  '/activations/my-project/relations?node=action:software-dev/implement',
+  '/activations/my-project/relations?node=directive:DIRECTIVE_025',
+  '/activations/titles-refused/relations',
+  '/activations/moved/relations?node=directive:DIRECTIVE_001',
+  '/activations/my-project/relations?artifact=directive/NOT_LISTED',
+  '/packs?view=picture&pack=python',
 ];
-const LISTS = ['/', '/packs/foundation', '/activations/my-project', '/activations/my-project/directive/DIRECTIVE_001'];
+/** What a page of the relations must show, so that what is measured is the state its address stands for. */
+const SHOWS: Record<string, string> = {
+  '/activations/titles-refused/relations': 'Read titles again',
+  '/activations/moved/relations?node=directive:DIRECTIVE_001': 'Charter changed between the answers on this page',
+  '/activations/my-project/relations?artifact=directive/NOT_LISTED': 'Back to the artefact',
+};
+const LISTS = ['/', '/packs/foundation', '/activations/my-project', '/activations/my-project/directive/DIRECTIVE_001', '/activations/my-project/relations'];
 const WIDTHS = [320, 360, 390, 480, 560, 640, 768, 1024, 1280];
 const LONG = 'a_name_of_forty_characters_without_space';
 
@@ -94,6 +107,7 @@ const brokenWords = (page: Page, where = 'main button') =>
 for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font', url]])) {
   test(`with text at 200%${font} nothing widens ${url}`, async ({ page }) => {
     await open(page, url);
+    if (SHOWS[url]) await expect(page.getByText(SHOWS[url])).toBeVisible();
     if (font) await widen(page);
     await enlarge(page, 200);
     const tabs = page.getByRole('tab');
@@ -204,6 +218,36 @@ test('at the normal text size "Dismiss" stays beside what was done', async ({ pa
   expect(dismiss.y).toBeLessThan(heading.y + heading.height);
 });
 
+test('with text at 200% the words on the card of a node stay inside it', async ({ page }) => {
+  for (const [node, wide] of [
+    ['action:software-dev/implement', false],
+    ['action:software-dev/implement', true],
+    ['agent_profile:generic-agent', false],
+    ['agent_profile:generic-agent', true],
+  ] as const) {
+    await open(page, `/activations/my-project/relations?node=${node}`);
+    await expect(page.locator('app-node-card').getByRole('link', { name: /^Open / })).toBeVisible();
+    if (wide) await widen(page);
+    await enlarge(page, 200);
+    await page.setViewportSize({ width: 320, height: 800 });
+    const outside = await page.locator('app-node-card').evaluate((card) => {
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      const found: string[] = [];
+      while (walker.nextNode()) {
+        const text = walker.currentNode as Text;
+        if (!text.data.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const words = range.getBoundingClientRect();
+        const box = text.parentElement!.closest('a, app-node-card')!.getBoundingClientRect();
+        if (words.left < box.left || words.right > box.right) found.push(text.data.trim());
+      }
+      return found;
+    });
+    expect(outside, `${node}${wide ? ' in a wide font' : ''}`).toEqual([]);
+  }
+});
+
 for (const url of LISTS) {
   test(`the facts of ${url} have two columns, and one where two do not fit`, async ({ page }) => {
     await open(page, url);
@@ -236,6 +280,24 @@ for (const url of ['/', `/packs/${LONG}`, NEW, `/activations/${LONG}`]) {
       return n;
     }, LONG);
     expect(changed).toBeGreaterThan(0);
+    const found = await tooWide(page, 'at 100%');
+    await enlarge(page, 200);
+    found.push(...(await tooWide(page, 'at 200%')));
+    expect(found).toEqual([]);
+  });
+}
+
+// Words of Charter on the relations and in the picture that are short today.
+for (const [url, words] of [
+  ['/activations/my-project/relations?node=action:software-dev/implement', /^(tactic|directive)$/],
+  ['/packs?view=picture&pack=python', /^\S*\d+\.\d.*$/],
+] as const) {
+  test(`a long word of Charter does not widen ${url}`, async ({ page }) => {
+    await open(page, url);
+    const main = page.getByRole('main');
+    const shown = main.getByText(words);
+    await expect(shown.first()).toBeVisible();
+    await shown.evaluateAll((all, long) => all.forEach((e) => (e.textContent = long)), LONG);
     const found = await tooWide(page, 'at 100%');
     await enlarge(page, 200);
     found.push(...(await tooWide(page, 'at 200%')));

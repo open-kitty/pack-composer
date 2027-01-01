@@ -1,0 +1,168 @@
+{
+  "event_count": 28,
+  "last_event_id": "01MB01531JSJFVNSAN2G59PBD9",
+  "materialized_at": "2026-12-29T04:32:50.739003+00:00",
+  "mission_number": "2",
+  "mission_slug": "graph-view-01MAZMM7",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 4,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB0152AC6HC67KNA0C1BJN49",
+      "last_transition_at": "2026-12-29T04:32:49.996964+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Review passed: suite 145/145, host 21/21, both type checks and build clean. Recorded files equal the real answers apart from the cuts the README names. Races, failed re-reads and read counts hold; the existing artefact page reads as before. 31 of 34 deliberate breaks fail a test. Wishes, not blocking: tests for (1) a later page of titles from another moment, (2) no old titles after a failed re-read, (3) an encoded kind in a link. For the page: status none also holds while the graph is loading or failed, so show title notices only with a graph."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/graph-view-01MAZMM7/tasks/WP01-read-graph-and-titles/review-cycle-1.md",
+        "reference": "review-cycle://graph-view-01MAZMM7/WP01-read-graph-and-titles/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 31180,
+      "shell_pid_created_at": "1798508606.34",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      },
+      "tracker_refs": [
+        "#5"
+      ]
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB0152M4N5VSH9GRS4NFBT5F",
+      "last_transition_at": "2026-12-29T04:32:50.308165+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Review passed: walked in a real browser at 1360 and 320 pixels, light and dark, with the fixtures and with a running Charter. Relations of eleven nodes equal Charter's answer; Back, Forward, reload, focus, keyboard, slow and failing reads, lines after opening and resizing behave as specified; axe finds no violation; first load grows by 1.66 kB. Small wishes, none blocking: (1) an address such as ?artifact=foo, without a slash, gives the sentence 'does not list .' with no name in it; show what the address gave. (2) The guard 'id > 1' in relations.page.ts is never false, because the shell makes the page after the first navigation: the suite stays green without it and so does the browser; drop it or say why it stays. (3) No page test holds the card's title taken from the body of an artefact that is not a directive, nor the words that tell the local host from Charter in the titles notice. (4) '1 artefacts and steps' and '1 relations' read wrongly."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/graph-view-01MAZMM7/tasks/WP02-relations-page/review-cycle-1.md",
+        "reference": "review-cycle://graph-view-01MAZMM7/WP02-relations-page/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 12953,
+      "shell_pid_created_at": "1798511068.48",
+      "subtasks": {
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done",
+        "T011": "done",
+        "T012": "done",
+        "T013": "done"
+      },
+      "tracker_refs": [
+        "#5"
+      ]
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB0152V5VZZJD7TE97B7XKSN",
+      "last_transition_at": "2026-12-29T04:32:50.533825+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Review passed: for all 19 packs the panel, the marked boxes and the 41 lines equal the offering in both directions, no line behind a box at any width or at 200 % letters; odd offerings, addresses, focus, keyboard, dark mode and axe checked in a browser; 38 of 46 deliberate breaks fail a test. For WP04: hold the direction and ends of the drawn lines and the scroll margin with a browser test, as planned (no unit test does). Wishes: mark the current List/Picture link in forced colours by more than background; leave out 'Choose one' when no pack is on offer; unit test for the choice of lane."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/graph-view-01MAZMM7/tasks/WP03-pack-picture/review-cycle-1.md",
+        "reference": "review-cycle://graph-view-01MAZMM7/WP03-pack-picture/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 28349,
+      "shell_pid_created_at": "1798513671.61",
+      "subtasks": {
+        "T014": "done",
+        "T015": "done",
+        "T016": "done",
+        "T017": "done",
+        "T018": "done"
+      },
+      "tracker_refs": [
+        "#5"
+      ]
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "reviewer-renata",
+      "agent_profile_version": "1.0",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB01531JSJFVNSAN2G59PBD9",
+      "last_transition_at": "2026-12-29T04:32:50.739003+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Review passed: 97 browser tests green in four whole or half runs, with one worker and under CPU load; the choice among 762 nodes took 29 to 59 ms against a limit of 1000. Of 21 breaks of the product 17 fail a browser test for the right reason; one more is held by a unit test. The follow-ups of the earlier reviews are right and tested. Wishes, none blocking: (1) no test notices when the arrow heads of the relation lines are gone; (2) the contrast check does not see opacity, so lines or icons made see-through stay green; (3) docs/architecture.md says one injectable per page, but the relations page provides two; (4) the documentation does not say how to start the fixture application or show the recorded packs in it."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/graph-view-01MAZMM7/tasks/WP04-browser-proof-and-docs/review-cycle-1.md",
+        "reference": "review-cycle://graph-view-01MAZMM7/WP04-browser-proof-and-docs/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 7569,
+      "shell_pid_created_at": "1798516758.71",
+      "subtasks": {
+        "T019": "done",
+        "T020": "done",
+        "T021": "done",
+        "T022": "done"
+      },
+      "tracker_refs": [
+        "#5"
+      ]
+    }
+  }
+}

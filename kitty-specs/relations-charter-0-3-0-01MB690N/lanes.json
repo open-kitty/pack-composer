@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "mission_slug": "relations-charter-0-3-0-01MB690N",
+  "mission_id": "01MB690N04SRM3YNA58J5ZXJR5",
+  "mission_branch": "kitty/mission-relations-charter-0-3-0-01MB690N",
+  "target_branch": "claude/round-2-39",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/architecture.md",
+        "web-ui/e2e/relations.spec.ts",
+        "web-ui/src/app/features/charter/data-access/charter.models.ts",
+        "web-ui/src/app/features/charter/data-access/graph.models.ts",
+        "web-ui/src/app/features/charter/organisms/node-list.spec.ts",
+        "web-ui/src/app/features/charter/organisms/node-list.ts",
+        "web-ui/src/app/features/charter/organisms/pack-picture.spec.ts",
+        "web-ui/src/app/features/charter/pages/offering-picture.spec.ts",
+        "web-ui/src/app/features/charter/pages/offering.page.ts",
+        "web-ui/src/app/features/charter/pages/relations.page.spec.ts",
+        "web-ui/src/app/features/charter/pages/relations.page.ts",
+        "web-ui/src/app/features/charter/state/relations.spec.ts",
+        "web-ui/src/app/features/charter/state/relations.state.spec.ts",
+        "web-ui/src/app/features/charter/state/relations.state.ts",
+        "web-ui/src/app/features/charter/state/relations.ts",
+        "web-ui/src/app/features/charter/testing/fixture-graphs.ts",
+        "web-ui/src/app/features/charter/testing/recorded/README.md",
+        "web-ui/src/app/features/charter/testing/recorded/graph-charter-0-3-0.json",
+        "web-ui/src/app/features/charter/testing/recorded/titles-charter-0-3-0.json"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-31T14:48:33.348383+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "0a48fb7d19d6c5b703cd8ef1b6f384a0ddb1ff2e"
+}

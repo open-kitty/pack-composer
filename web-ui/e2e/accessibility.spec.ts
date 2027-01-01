@@ -118,6 +118,14 @@ const PAGES: Record<string, PageCheck> = {
       Document: { ready: (panel) => [text(panel, 'DIRECTIVE_001')] },
     },
   },
+  'activations/:activationId/relations': {
+    url: '/activations/my-project/relations',
+    heading: 'Relations',
+    ready: (page) => [
+      link(page, 'DIRECTIVE_001 Architectural Integrity'),
+      textbox(page, 'Find by id or directive title'),
+    ],
+  },
   'activations/:activationId/:kind/:artifactId': {
     url: '/activations/my-project/directive/DIRECTIVE_001',
     heading: 'Architectural Integrity',

@@ -27,6 +27,11 @@
                 "glob": "*/OFL.txt",
                 "input": "node_modules/@open-kitty/design/fonts",
                 "output": "media/licences"
+              },
+              {
+                "glob": "THIRD-PARTY-NOTICES.md",
+                "input": ".",
+                "output": "media/licences"
               }
             ],
             "styles": [
