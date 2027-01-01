@@ -2,7 +2,7 @@ import { Component, ElementRef, Injector, computed, effect, inject, input, outpu
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { AnnouncedNote, LoadingIndicator } from '../../../ui';
-import type { CharterView } from '../state/charter-view';
+import type { LaterView } from '../state/paged-list';
 import { CharterViewFrame } from './charter-view-frame';
 import { focusPart, handFocusOn } from './focus-part';
 
@@ -26,7 +26,7 @@ import { focusPart, handFocusOn } from './focus-part';
         <app-announced-note class="mb-1" [message]="stopped()" />
       }
       <!-- That page was never read, so the button of a refusal does not say "again", unless it is the list it reads. -->
-      <app-charter-view-frame [view]="v" [readAgainLabel]="startsOver() ? 'Read the list again' : 'Load more'" [oneAtATime]="true" (retry)="more.emit()">
+      <app-charter-view-frame [view]="v" [readAgainLabel]="startsOver() ? 'Read the list again' : 'Load more'" [oneAtATime]="true" [refusedContext]="v.unchecked ? uncheckedContext() : null" (retry)="more.emit()">
         @if (v.status === 'ready') {
           <!-- Nothing was refused, so the frame brings no button. -->
           <button hlmBtn variant="outline" size="sm" type="button" class="aria-disabled:opacity-60" [attr.aria-disabled]="v.refreshing ? 'true' : null" (click)="more.emit()">Read the list again</button>
@@ -45,7 +45,7 @@ import { focusPart, handFocusOn } from './focus-part';
 })
 export class LaterPage {
   /** The view of the page asked for last: null when there is nothing to say of it, ready when its rows do not belong to the list. */
-  readonly view = input.required<CharterView<unknown> | null>();
+  readonly view = input.required<LaterView | null>();
   readonly hasMore = input.required<boolean>();
   /** Whether the list cannot go on from where it stopped, so that asking for more reads it anew. */
   readonly startsOver = input.required<boolean>();
@@ -53,6 +53,8 @@ export class LaterPage {
   readonly possibleReason = input('');
   /** Why the rows of a page that Charter gave were not added, as a sentence. */
   readonly notAdded = input('');
+  /** What was being read when Charter refused the check of a page. */
+  readonly uncheckedContext = input<string | null>(null);
   /** The first row that the latest page brought, if it brought one. */
   readonly firstNew = input.required<() => HTMLElement | undefined>();
   readonly more = output<void>();

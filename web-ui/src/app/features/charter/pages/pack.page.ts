@@ -71,6 +71,7 @@ import { PackState } from '../state';
             [hasMore]="state.artifacts.hasMore()"
             [startsOver]="state.artifacts.startsOver()"
             notAdded="The pack may have changed meanwhile, so no more rows were added."
+            uncheckedContext="Reading the pack to check its revision"
             [firstNew]="firstNew"
             (more)="state.artifacts.loadMore()"
           />

@@ -4,10 +4,13 @@ import { MAX_PAGE_SIZE, type PageInfo } from '../data-access/charter.models';
 import type { Ok, Result } from '../data-access/result';
 import { viewOf, type CharterView } from './charter-view';
 
+/** The view of a later page. It is `unchecked` when what failed is the check whether the page belongs to the list. */
+export type LaterView = CharterView<unknown> & { readonly unchecked?: boolean };
+
 export interface PagedList<T, R = unknown> {
   /** The view of the first page; refusals and unavailability of later pages show in `moreView`. */
   readonly view: Signal<CharterView<T[]>>;
-  readonly moreView: Signal<CharterView<unknown> | null>;
+  readonly moreView: Signal<LaterView | null>;
   /** The answer that the rows shown begin with; null while there are none that Charter gave. */
   readonly firstPage: Signal<Ok<R> | null>;
   readonly hasMore: Signal<boolean>;
@@ -32,7 +35,7 @@ function reading(view: CharterView<unknown> | null): boolean {
 /** Why a later page adds nothing. When the place is `lost`, asking for it again does not help. */
 interface Stopped {
   readonly kind: 'stopped';
-  readonly view: CharterView<unknown> & { readonly lost?: boolean };
+  readonly view: LaterView & { readonly lost?: boolean };
 }
 
 /** Charter answers a cursor of another state of the list with a `400` without a code. */
@@ -90,7 +93,7 @@ export function pagedList<P, T, R extends { items: T[]; page?: PageInfo; pageInf
     if (result.kind !== 'ok') return { kind: 'stopped', view: { ...viewOf(result), lost: isCursorRefused(result) } };
     if (!belongs || gen !== generation) return result;
     const answer = await belongs(result);
-    if (answer.kind !== 'ok') return { kind: 'stopped', view: viewOf(answer) };
+    if (answer.kind !== 'ok') return { kind: 'stopped', view: { ...viewOf(answer), unchecked: true } };
     return answer.data ? result : { kind: 'stopped', view: { status: 'ready', lost: true } };
   };
 

@@ -292,6 +292,8 @@ describe('The list of a pack, while it is not known whether the pack changed', (
     await press();
     expect(ids()).toEqual(rows('one', 2));
     expect(below().textContent).toContain(reason);
+    // A refusal says what was being read. "Try again" is the button of no answer, which has no such line.
+    expect(below().textContent?.includes('Reading the pack to check its revision')).toBe(label !== 'Try again');
     expect(below().textContent).not.toContain('Charter does not continue');
     expect(labels()).toEqual([label]);
     charter.failure = () => undefined;
