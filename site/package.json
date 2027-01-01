@@ -1,0 +1,29 @@
+{
+  "name": "pack-composer-docsite",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Pack Composer documentation site, built from ../docs with the published @open-kitty/doc-toolkit.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "validate": "dockitty-validate-frontmatter ../docs --root .. --astro-config astro.config.mjs && dockitty-check-links ../docs --root .. --astro-config astro.config.mjs",
+    "check:built-links": "dockitty-assert-no-broken-links dist --base /pack-composer --site https://open-kitty.github.io"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.3",
+    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/starlight": "^0.42.6",
+    "@open-kitty/design": "0.3.0",
+    "@open-kitty/doc-toolkit": "0.12.1",
+    "astro": "^7.4.13",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

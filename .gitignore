@@ -45,6 +45,8 @@ pnpm-debug.log*
 *credentials*.json
 *service-account*.json
 .npmrc
+# site/.npmrc maps the @open-kitty scope to its registry and holds no secret.
+!site/.npmrc
 .netrc
 secrets.yaml
 secrets.yml
