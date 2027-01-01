@@ -1,3 +1,13 @@
+---
+title: Architecture
+description: The layers of Pack Composer's web UI and host, what each may depend on, and what is deliberately left out.
+doc_status: active
+updated: 2026-12-31T00:00:00Z
+kind: Explanation
+related:
+  - what-it-does
+---
+
 # Architecture
 
 Pack Composer is a presentation of Charter. Charter answers what is registered, what composes, what is in force and

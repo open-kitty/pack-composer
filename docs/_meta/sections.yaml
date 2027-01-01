@@ -1,0 +1,9 @@
+# Authored section registry for this docs tree, following doc-kitty's Common Docs convention.
+# Reserved, non-content: a doc-kitty build excludes it from the docs collection.
+version: 1
+sections:
+  - id: guides
+    label: Guides
+    order: 90
+    type: Guide
+    purpose: Task-oriented how-tos for running Pack Composer and working on it.
