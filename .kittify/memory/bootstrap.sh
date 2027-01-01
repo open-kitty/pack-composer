@@ -6,10 +6,12 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 # The Spec Kitty release wheel from GitHub Releases (the release index may not be reachable).
-wheel=spec_kitty_cli-4.0.0rc10-py3-none-any.whl
-if ! spec-kitty --version 2>/dev/null | grep -q 4.0.0rc10; then
-  curl -fsSL -o "$work/$wheel" "https://github.com/open-kitty/spec-kitty/releases/download/v4.0.0rc10/$wheel"
-  echo "fc534d78b059571c5765018b58fb9397ab6cdedf60dd86ca95f9f99b7c7bb74b  $work/$wheel" | sha256sum -c -
+# Installed only when the CLI is missing, a pre-release, or older than 4.0.0; a later release is kept.
+wheel=spec_kitty_cli-4.0.0-py3-none-any.whl
+have="$(spec-kitty --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.]*' | head -1 || true)"
+if ! [[ "$have" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! printf '4.0.0\n%s\n' "$have" | sort -V -C; then
+  curl -fsSL -o "$work/$wheel" "https://github.com/open-kitty/spec-kitty/releases/download/v4.0.0/$wheel"
+  echo "8e84934380ff076fc3933ddcf1ef8e9157db55aa4c735b96f7e9292236ec5b60  $work/$wheel" | sha256sum -c -
   uv tool install "$work/$wheel"
 fi
 

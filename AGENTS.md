@@ -16,7 +16,7 @@
 
 - The project is on Spec Kitty 4.0.0. Use that release or a later one: rc9 and earlier cannot work on Missions that
   rc10 and later create. The Missions in `kitty-specs/` from before the rc10 upgrade are an archive; do not continue them.
-- The Mission Type `software-dev` is kept in `.kittify/mission-types/`, taken from Open Packs v0.8.0.
+- The Mission Type `software-dev` is kept in `.kittify/mission-types/`, taken from Open Packs v0.8.0; v0.8.1 leaves it unchanged.
 - `spec-kitty` itself is not connected to Charter here: there is no `.kittify/charter/charter-service.json`, because with
   it nobody could create a Mission without a Charter service. `spec-kitty charter context` therefore answers
   `CHARTER_PROVIDER_NOT_ESTABLISHED`.
