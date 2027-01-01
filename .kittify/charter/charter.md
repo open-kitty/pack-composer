@@ -11,9 +11,10 @@ is always called the project charter.
 - Unavailable is never shown as empty, and no view waits for ever without saying why.
 - The token stays in the host. Pack content is untrusted.
 - Test first, and prove that the test fails without the fix. Never skip or weaken a test or an accessibility rule.
-- Keep the layers and rules of `docs/architecture.md`; update it and `README.md` in the commit that changes behaviour.
+- Keep the layers and rules of `docs/architecture.md`; update it and the documentation in `docs/` in the commit that changes behaviour.
 - The pull request carries the whole mission: folded history, every Spec Kitty file, landing pass done and reported.
-- The operator decides scope, unsettled visible behaviour, new runtime dependencies and opening a pull request. Agents never merge.
+- The operator decides scope, unsettled visible behaviour, new runtime dependencies and opening a pull request. An agent merges only on
+  the operator's word for that pull request, once the required checks are green.
 
 ## What we are building
 
@@ -47,11 +48,11 @@ When an answer or a needed precondition is missing, send nothing and say so.
 | Rule | In short |
 |---|---|
 | PC-009 Prove the test | A fix has a test that fails without it. Nothing is skipped or weakened. |
-| PC-010 Documentation moves with behaviour | Same commit. |
+| PC-010 Documentation moves with behaviour | Same commit. The activation's `DIRECTIVE_037` says how. |
 | PC-011 This repository is public | No local paths, personal details, company names or secrets. |
 | PC-012 The pull request carries the whole mission | Folded history, every Spec Kitty file, tree identical to the mission branch. |
 | PC-013 Land it before you open it | The full landing pass comes first, and its results are in the pull request. |
-| PC-014 The operator decides | Scope, unsettled visible behaviour, new runtime dependencies, opening a pull request. |
+| PC-014 The operator decides | Scope, unsettled visible behaviour, new runtime dependencies, opening a pull request, each merge. |
 | PC-015 Small, boring and clear | Fix the cause with the smallest change. |
 
 ## From issue to pull request
@@ -63,7 +64,8 @@ When an answer or a needed precondition is missing, send nothing and say so.
 5. Fold the history: code commits, then the Spec Kitty project files, then the mission record.
 6. Run the landing pass with fresh reviewers on correctness and design. Fold what they find.
 7. Ask the operator, then open the pull request. It leads with what changes for the person using Pack Composer.
-8. The maintainer merges.
+8. The maintainer merges. An agent merges, or turns on auto-merge, only when the operator says so for that pull request; the
+   required checks must be green, and the merge is a rebase or a squash.
 
 ## What must pass
 

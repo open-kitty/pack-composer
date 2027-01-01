@@ -14,7 +14,7 @@ governance:
   branch_strategy:
     main_branch: main
     rules:
-    - Every change reaches main through a pull request. An agent never pushes to main and never merges.
+    - Every change reaches main through a pull request. An agent never pushes to main, and merges only on the operator's word for that pull request, once the required checks are green.
     - The branch is linear on the current upstream main. Every commit builds and passes by itself.
     - Force-push only your own branch, with an explicit lease.
   charter:
@@ -96,7 +96,7 @@ directives:
   - id: PC-010
     title: Documentation moves with behaviour
     description: >-
-      Update README.md and docs/architecture.md in the commit that changes what they describe.
+      Update docs/architecture.md and the documentation in docs/ in the commit that changes what they describe. The activation's DIRECTIVE_037 (Living Documentation Sync) says how.
     severity: error
     references: []
   - id: PC-011
@@ -120,7 +120,7 @@ directives:
   - id: PC-014
     title: The operator decides
     description: >-
-      Ask before changing scope, visible behaviour the documents do not settle, runtime dependencies or a rule in this charter, and before opening a pull request. State a recommendation. Decide the rest and note it.
+      Ask before changing scope, visible behaviour the documents do not settle, runtime dependencies or a rule in this charter, and before opening a pull request. An agent merges, or turns on auto-merge, only on the operator's word for that pull request, once the required checks are green. State a recommendation. Decide the rest and note it.
     severity: error
     references: []
   - id: PC-015

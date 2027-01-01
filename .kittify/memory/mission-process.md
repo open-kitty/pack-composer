@@ -39,7 +39,7 @@ A mission session never pushes to `main`, to another mission's branch or to an o
    - docs updated where behaviour changed; no personal details, company names or machine-local paths in any commit;
    - PR text written: impact first, then the fix, tests with red-first proof, and landing notes, in plain language.
 9. **Hand off.** Push the PR branch and report to the orchestrator. The pull request is opened once the operator says so;
-   the maintainer merges.
+   the maintainer merges, or an agent on the operator's word for that pull request once the required checks are green.
 
 Scale squads to the work: a small fix gets a couple of lenses.
 
