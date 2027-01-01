@@ -6,6 +6,10 @@ name: Docs site
 
 on:
   pull_request:
+    paths:
+      - 'docs/**'
+      - 'site/**'
+      - '.github/workflows/docs-site.yml'
   push:
     branches: [main]
     paths:
@@ -49,6 +53,13 @@ jobs:
           scope: '@open-kitty'
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - name: Refuse a token in site/.npmrc
+        # .gitignore lets this one .npmrc in; the token belongs in the user's ~/.npmrc.
+        run: |
+          if grep -q '_authToken' .npmrc; then
+            echo "::error file=site/.npmrc::site/.npmrc holds an _authToken. Put the token in your user ~/.npmrc."
+            exit 1
+          fi
       - name: Install
         # Exactly what site/package-lock.json records. --ignore-scripts because a
         # postinstall never belongs in CI.
