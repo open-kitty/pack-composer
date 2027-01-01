@@ -1,6 +1,6 @@
 name: Docs site
 
-# Builds the DocKitty docsite from docs/ on every pull request, and publishes it to
+# Builds the DocKitty docsite from docs/ on every pull request that touches it, and publishes it to
 # GitHub Pages from main. Modelled on spec-kitty-charter's docs-site.yml, without its
 # PlantUML service, OpenAPI pages and Javadoc, which this repository does not need.
 
