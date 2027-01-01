@@ -41,12 +41,13 @@ flowchart TB
 | Folder | Holds | May depend on |
 |---|---|---|
 | `ui/` | Atoms and molecules that know no domain word: the Markdown renderer, the structured-value renderer, loading, empty and error states, badges, breadcrumbs, a button that keeps the focus while it is unavailable | helm primitives (`libs/ui`), the Angular CDK |
-| `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter | — |
-| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context | the port |
+| `features/charter/data-access/` | The contract types, the `Result` type, the `CharterPort` abstraction and its HTTP adapter; what only the browser can do for a tab (`BrowserTab`) | — |
+| `features/charter/state/` | Feature-local state on signals: one injectable per page, provided by that page, plus the connection context, plus the draft, provided by its area | the port; the draft also `draft/` and `BrowserTab` |
+| `features/charter/draft/` | Pure functions on the files of a draft: archive, change of a text. No Angular, no port | nothing; `state/` may use it, organisms its types only |
 | `features/charter/organisms/` | Domain organisms: the offering table, artefact body, effective table, problem view, reports. Inputs in, outputs out, no injected services | `ui/`; types only (never values) from `data-access/` and `state/` |
 | `features/charter/pages/` | Pages: read route parameters, connect organisms to feature state | organisms, state |
 | `features/charter/testing/` | A fixture adapter of the port, for tests and for work without a running Charter; `src/main.fixture.ts` starts the app with it, and production code never imports it | the port |
-| `layout/` | The shell: navigation, theme, connection status | state (connection only) |
+| `layout/` | The shell: navigation, theme, connection status, the mark of an unsaved draft | state (the connection, and whether a draft has unsaved changes) |
 
 Rules the code keeps:
 
@@ -130,23 +131,37 @@ Rules the code keeps:
 - **A fixed path never takes the place of an id Charter gives.** An id fills one segment of the address. The page
   that creates an activation is at `activations/-/new`, one segment further, so no id leads there; `activations/new` is
   the activation called `new`.
-- **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. There is no
+- **A draft outlives a change of page.** Its state is provided by the route of the drafts area, not by a page, so that it
+  is still there when the person comes back. It is the only such state besides the connection.
+- **A draft is saved by the person's word.** A page can hand the browser a file, not see whether it was kept: a cancelled
+  dialog looks like a saved file. So what was handed over still counts as unsaved, and the browser asks before the tab
+  closes, until the person says that they have the file. That counts for what was in it, not for later changes. The
+  browser's own save dialog as an interface would tell, but only some browsers have it. While a draft has unsaved
+  changes, the link "Drafts" in the top bar has a mark, on every page.
+- **The limits on a draft's archive are the page's own.** It opens up to 32 MiB, 10,000 entries, paths of 4,096
+  characters and plain names, and no links, devices or doubled names, to protect the browser and to write back what it
+  read. It does not say what Charter would accept, and has no list of Charter's kinds: files are grouped by folder.
+- **Feature boundaries.** The Charter feature owns its port and state. Pages communicate through the URL. The pages of the
+  drafts area also share the draft. There is no
   global store and no event bus.
 - **Every page and tab is checked with axe, in both themes,** once its data is shown. So are a write that is done or
   refused, a refused create, a refused page, a finished registration, the filled registration form, a mission type, a
-  list with a next page, the note that a list and its page may not match, and the reason at the top of an activation
-  whose facts are refused. `web-ui/e2e/focus-while-changing.spec.ts` checks where the focus is while something is
-  changed, and runs axe on the page while it says "Asking Charter…".
+  list with a next page, the note that a list and its page may not match, the reason at the top of an activation whose
+  facts are refused, a draft that is changed, saved and then confirmed, also in a narrow window, what its page says of
+  files it does not change or keep and of a save that failed, and an archive that Drafts does not open.
+  `web-ui/e2e/focus-while-changing.spec.ts` checks where the focus is while something is changed, and runs axe on the
+  page while it says "Asking Charter…".
   Not checked: the theme menu, other loading states, empty, unavailable and re-reading states, other refusals, the
-  reason below a partly read list, failed or stale outcomes, dry runs, a file that is no archive, and whatever the fixtures do not hold (such as refused
-  closures, linked governance, write warnings or the violations in a refusal). A new page or tab must be added to
-  `web-ui/e2e/accessibility.spec.ts`.
+  reason below a partly read list, failed or stale outcomes, dry runs, a file that is no archive on the Register page,
+  and whatever the fixtures do not hold (such as refused closures, linked governance, write warnings or the violations
+  in a refusal). A new page or tab must be added to `web-ui/e2e/accessibility.spec.ts`.
 - **The delete dialog is checked on its own,** in `web-ui/e2e/confirm-dialog.spec.ts`: with axe, and in small windows with
   enlarged text.
 - **What only a browser shows is checked there too,** beside those two files in `web-ui/e2e/`: where the focus is while
   Charter is asked for a change, that the top bar and the rows of tabs fit a narrow window and enlarged text, and that
-  the pages listed in `web-ui/e2e/enlarged-text.spec.ts` do so with enlarged text; the page of a mission type is not
-  among them. A new page or artefact layout must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
+  the pages listed in `web-ui/e2e/enlarged-text.spec.ts` do so with enlarged text, those of a draft among them; the page
+  of a mission type is not. The focus on "Save as a file" while a draft is packed is checked as well. A new page or
+  artefact layout must be added to `web-ui/e2e/enlarged-text.spec.ts`. A check that measures waits for the page's own
   fonts first (`web-ui/e2e/own-fonts.ts`), because text in the font shown before them is wider.
 
 ### Host (`host/`)
@@ -265,7 +280,9 @@ A person reads something again with "Read again" or a button in a section; the p
 - No guess at the body of an item: it is the member that its kind names (`agent_profile` names `agentProfile`), and only
   that rule finds it; whatever else Charter answers is shown after it, but for links, empty members and what the page's
   header shows. An answer that Charter calls anything but `complete` says so above the body, in Charter's word.
-- No pack-source authoring.
+- No pack-source repository. A pack can be changed here as a **draft**: unsaved state of the page, in one browser tab,
+  never in the host, in browser storage or in Charter. The person can save it as a file. Where a pack has a repository,
+  that stays its source, and the saved file is meant to go there.
 - No repair of an activation Charter cannot serve: its read is refused with `500` or `422`, for example because a pack
   it builds on is gone. It can only be deleted. The page asks for Charter's list, which reads no pack, and the delete
   names the revision that the list gave and the confirmation showed: the one write to an activation that does not name

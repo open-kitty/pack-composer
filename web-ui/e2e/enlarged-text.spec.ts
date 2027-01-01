@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { openDraft } from './open-draft';
 import { ownFonts } from './own-fonts';
 import { withViolations } from './refusal-violations';
 
@@ -16,6 +17,7 @@ const PAGES = [
   NEW,
   '/activations/my-project',
   '/activations/my-project/directive/DIRECTIVE_001',
+  '/drafts',
 ];
 const LISTS = ['/', '/packs/foundation', '/activations/my-project', '/activations/my-project/directive/DIRECTIVE_001'];
 const WIDTHS = [320, 360, 390, 480, 560, 640, 768, 1024, 1280];
@@ -109,6 +111,27 @@ for (const [font, url] of PAGES.flatMap((url) => [['', url], [' in a wide font',
       await openDetails(page);
       found.push(...(await tooWide(page, name)), ...(await pastMargin(page)));
     }
+    expect(found).toEqual([]);
+  });
+}
+
+for (const font of ['', ' in a wide font']) {
+  test(`with text at 200%${font} nothing widens a draft`, async ({ page }) => {
+    await openDraft(page);
+    await expect(page.getByRole('textbox')).toBeVisible();
+    await page.addStyleTag({ content: '* { transition: none !important; }' });
+    await ownFonts(page);
+    const field = page.getByRole('textbox');
+    await field.fill((await field.inputValue()).replace('1.0.0', '1.1.0'));
+    await page.getByRole('button', { name: 'Save as a file' }).click();
+    await expect(page.getByRole('button', { name: 'I have the file' })).toBeVisible();
+    if (font) await widen(page);
+    await enlarge(page, 200);
+    const found = [...(await tooWide(page, 'its files')), ...(await pastMargin(page))];
+    // The draft is in memory only, so the other page is reached by its link.
+    await page.getByRole('link', { name: 'Drafts (unsaved changes)' }).click();
+    await expect(page.getByRole('heading', { name: 'Open another pack' })).toBeVisible();
+    found.push(...(await tooWide(page, 'its first page')), ...(await pastMargin(page)));
     expect(found).toEqual([]);
   });
 }

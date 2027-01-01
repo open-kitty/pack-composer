@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "mission_slug": "keep-draft-work-01MB6JKS",
+  "mission_id": "01MB6JKSFF4K0WFZ8KD3S60FSC",
+  "mission_branch": "kitty/mission-keep-draft-work-01MB6JKS",
+  "target_branch": "claude/mission-round-3-73",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "README.md",
+        "docs/architecture.md",
+        "web-ui/e2e/accessibility.spec.ts",
+        "web-ui/src/app/app.spec.ts",
+        "web-ui/src/app/features/charter/**",
+        "web-ui/src/app/layout/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-31T17:35:05.675994+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "aa499bea0a42a176b544d1c6e1d239492936af85"
+}

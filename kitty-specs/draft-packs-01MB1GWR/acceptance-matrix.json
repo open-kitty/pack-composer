@@ -1,0 +1,299 @@
+{
+  "mission_slug": "draft-packs-01MB1GWR",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pending",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Open an archive",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/draft/archive.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:06:43.833905+00:00",
+      "notes": "Red proof: see red-proof.md. Empty folders, and files macOS puts beside the folder, are named and not kept."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Refuse a doubtful archive",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/draft/tar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:06:47.665864+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Start empty",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP02, which has not begun."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "See the whole draft",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/drafts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:06:51.707902+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Edit as text",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/draft.state.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:06:55.605388+00:00",
+      "notes": "Red proof: see red-proof.md. A text over 1 MiB is shown by its size only."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Untouched stays untouched",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/draft/text-edit.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:07:00.156978+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Save as a file",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/draft.state.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:07:04.231006+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Told about loss",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/drafts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:07:08.921338+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Manifest left out",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/draft/draft-files.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-29T20:07:13.715647+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Check with Charter",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "From problem to place",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Two voices",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03 and WP05, which has not begun."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Charter always can be asked",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Register once, at a known revision",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "What changed meanwhile",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "What goes away",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "What it means in force",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Is it the one Charter holds?",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "New item from a form",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP04, which has not begun."
+    },
+    {
+      "criterion_id": "FR-020",
+      "description": "One form for all",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP04 and WP05, which has not begun."
+    },
+    {
+      "criterion_id": "FR-021",
+      "description": "Form or text",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP04, which has not begun."
+    },
+    {
+      "criterion_id": "FR-022",
+      "description": "The pack itself",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP04, which has not begun."
+    },
+    {
+      "criterion_id": "FR-023",
+      "description": "Relate items",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP06, which has not begun."
+    },
+    {
+      "criterion_id": "FR-024",
+      "description": "Whose pack is it",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP02, which has not begun."
+    },
+    {
+      "criterion_id": "FR-025",
+      "description": "Guide for a profile",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP07, which has not begun."
+    },
+    {
+      "criterion_id": "FR-026",
+      "description": "Documentation",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: the text is written with step 1 and waits for the maintainer."
+    },
+    {
+      "criterion_id": "FR-027",
+      "description": "Add, remove, rename files",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP02, which has not begun."
+    },
+    {
+      "criterion_id": "FR-028",
+      "description": "Version not changed yet",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP02, which has not begun."
+    },
+    {
+      "criterion_id": "FR-029",
+      "description": "Changes made in Charter",
+      "proof_type": "automated_test",
+      "evidence": null,
+      "pass_fail": "pending",
+      "verified_by": null,
+      "verified_at": null,
+      "notes": "Open: built by WP03, which has not begun."
+    }
+  ],
+  "negative_invariants": []
+}

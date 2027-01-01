@@ -1,0 +1,65 @@
+{
+  "rows": {
+    "#18": {
+      "evidence_ref": "Work of another mission on another branch. Work package 3 starts after it has landed.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Registration display",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#6": {
+      "evidence_ref": "spec.md user stories 1 to 4 and 6; plan.md pull requests 1 to 6. The operator chose direction A. Step 1 is built (WP01).",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": "Drafts, editing, checking, registering. Waits for the operator's choice.",
+      "source_file": null,
+      "title": "Editing and authoring capability for doctrine packs",
+      "verdict": "in-mission",
+      "wp": null
+    },
+    "#7": {
+      "evidence_ref": "spec.md user story 5; plan.md pull request 7. Design only.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": "Second step: a guide that adds a profile to a draft. Needs pull requests 1, 2 and 4 of #6 and the writing part of 6.",
+      "source_file": null,
+      "title": "Agent profile creation from doctrine pack contents",
+      "verdict": "in-mission",
+      "wp": null
+    },
+    "#918": {
+      "evidence_ref": "An issue of Charter, not of this repository. Until it is built, the dry run of the whole pack stands in.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Charter: checking a single item",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#919": {
+      "evidence_ref": "An issue of Charter, not of this repository. Starting a draft from a pack Charter holds waits for it.",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Charter: handing out a whole pack",
+      "verdict": "not-applicable",
+      "wp": null
+    }
+  },
+  "schema_version": 1
+}

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { PINNED_CONTRACT_VERSION } from '../src/app/features/charter/data-access/charter.models';
+import { openDraft } from './open-draft';
 import { ownFonts } from './own-fonts';
 
 /**
@@ -25,6 +26,7 @@ const ITEMS = [
   'Connection',
   'Offering',
   'Activations',
+  'Drafts',
   'Register',
   'status',
   'theme',
@@ -81,6 +83,7 @@ for (const [url, heading] of [
   ['/', 'Connection'],
   ['/packs', 'Offering'],
   ['/activations', 'Activations'],
+  ['/drafts', 'Drafts'],
   ['/register', 'Register packs'],
 ]) {
   test(`${heading} does not scroll sideways on a narrow window`, async ({ page }) => {
@@ -240,13 +243,35 @@ test('on a wide window the bar is one row and stays', async ({ page }) => {
     await page.evaluate(() => scrollTo(0, 200));
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(200);
     // A status longer than any known one breaks inside; the bar stays as high as the room kept for it.
-    const { bar: usual } = await measure(page);
+    const { bar: usual, items } = await measure(page);
     expect(usual.bottom, `one row at ${width} px`).toBeLessThan(70);
+    const heights = (all: Box[]) => all.map(({ name, top, bottom }) => `${name} ${bottom - top}`);
+    for (const status of STATUSES.slice(1)) {
+      const now = await measure(page, 100, status);
+      expect.soft(heights(now.items), `nothing breaks inside at ${width} px, "${status}"`).toEqual(heights(items));
+    }
     // `usual` measured the first status.
     for (const status of [...STATUSES.slice(1), 'Charter 0.2.0-rc.10-SNAPSHOT.20261229']) {
       const { bar } = await measure(page, 100, status);
       expect.soft([bar.top, bar.bottom], `${width} px, "${status}"`).toEqual([0, usual.bottom]);
     }
+  }
+});
+
+test('the mark of a draft with unsaved changes moves nothing in the bar', async ({ page }) => {
+  await openDraft(page);
+  const field = page.getByRole('textbox');
+  const text = await field.inputValue();
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await ownFonts(page);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: HEIGHT });
+    const { items: without } = await measure(page);
+    await field.fill('changed');
+    await expect(page.getByRole('link', { name: 'Drafts (unsaved changes)', exact: true })).toBeVisible();
+    expect.soft((await measure(page)).items, `${width} px`).toEqual(without);
+    await field.fill(text);
+    await expect(page.getByRole('link', { name: 'Drafts', exact: true })).toBeVisible();
   }
 });
 

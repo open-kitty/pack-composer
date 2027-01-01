@@ -1,0 +1,171 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-29T18:30:46.744421Z",
+      "decision_id": "01MB1H3CPRP754DRY60M9QAKJV",
+      "final_answer": "Direction A, the workbench",
+      "input_key": "direction",
+      "mission_id": "01MB1GWRS9R6YMAP5VMG0TDAZG",
+      "mission_slug": "draft-packs-01MB1GWR",
+      "opened_by": "cli",
+      "options": [
+        "A workbench",
+        "B in place",
+        "C step by step"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Which direction: A a workbench of its own, B editing in place in the explorer, C one question at a time?",
+      "rationale": "The operator took the recommended picks on 29 December 2026; passed on by the orchestrating session.",
+      "resolved_at": "2026-12-29T19:01:26.262651Z",
+      "resolved_by": "operator",
+      "slot_key": "direction",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T18:30:49.063522Z",
+      "decision_id": "01MB1H3EZ78VXARW10BH1TP1CA",
+      "final_answer": "Yes, add the yaml package",
+      "input_key": "yaml-dependency",
+      "mission_id": "01MB1GWRS9R6YMAP5VMG0TDAZG",
+      "mission_slug": "draft-packs-01MB1GWR",
+      "opened_by": "cli",
+      "options": [
+        "yes",
+        "no: text editing only, no forms"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "May the web UI take the yaml package (ISC, no dependencies, 30 kB compressed, loaded with the draft pages only) as a new runtime dependency?",
+      "rationale": "The operator took the recommended picks on 29 December 2026; passed on by the orchestrating session.",
+      "resolved_at": "2026-12-29T19:01:28.961560Z",
+      "resolved_by": "operator",
+      "slot_key": "yaml-dependency",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T18:30:51.385242Z",
+      "decision_id": "01MB1H3H7SJK26693TC55N94DH",
+      "final_answer": "Yes: the page does its own basic checks, labelled as its own findings, never blocking, with a written exception to PC-001",
+      "input_key": "schema-checks",
+      "mission_id": "01MB1GWRS9R6YMAP5VMG0TDAZG",
+      "mission_slug": "draft-packs-01MB1GWR",
+      "opened_by": "cli",
+      "options": [
+        "Ajv at build time, a development dependency",
+        "a small runtime validator package",
+        "no shape check, Charter only"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "How does the page check shape with Charter's published schemas?",
+      "rationale": "The operator took the recommended picks on 29 December 2026; passed on by the orchestrating session. The operator sees the exact wording of the exception before pull request 5.",
+      "resolved_at": "2026-12-29T19:01:31.611389Z",
+      "resolved_by": "operator",
+      "slot_key": "schema-checks",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T18:30:53.691820Z",
+      "decision_id": "01MB1H3KFV97XKAB4NM3H87EB8",
+      "final_answer": "Yes, wait with editing packs Charter already holds, until charter #919",
+      "input_key": "held-pack-start",
+      "mission_id": "01MB1GWRS9R6YMAP5VMG0TDAZG",
+      "mission_slug": "draft-packs-01MB1GWR",
+      "opened_by": "cli",
+      "options": [
+        "leave it out and say why",
+        "rebuild from single reads with named gaps"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Does the first version leave out starting from a pack Charter holds until charter 919 is built?",
+      "rationale": "The operator took the recommended picks on 29 December 2026; passed on by the orchestrating session.",
+      "resolved_at": "2026-12-29T19:01:35.024404Z",
+      "resolved_by": "operator",
+      "slot_key": "held-pack-start",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T18:30:55.977339Z",
+      "decision_id": "01MB1H3NQ9SK751SJ10H2GMW36",
+      "final_answer": "Yes, a new profile brings in the rules it follows, unless unticked",
+      "input_key": "profile-relation",
+      "mission_id": "01MB1GWRS9R6YMAP5VMG0TDAZG",
+      "mission_slug": "draft-packs-01MB1GWR",
+      "opened_by": "cli",
+      "options": [
+        "yes by default, can be unticked",
+        "references only",
+        "ask for each"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Does the profile guide write a requires relation beside each reference?",
+      "rationale": "The operator took the recommended picks on 29 December 2026; passed on by the orchestrating session.",
+      "resolved_at": "2026-12-29T19:01:37.522543Z",
+      "resolved_by": "operator",
+      "slot_key": "profile-relation",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T18:30:58.154462Z",
+      "decision_id": "01MB1H3QVARVZ94HEXV9F6QW50",
+      "final_answer": null,
+      "input_key": "architecture-text",
+      "mission_id": "01MB1GWRS9R6YMAP5VMG0TDAZG",
+      "mission_slug": "draft-packs-01MB1GWR",
+      "opened_by": "cli",
+      "options": [
+        "as proposed in plan.md",
+        "other wording"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Maintainer: the new text for No pack-source authoring in docs/architecture.md, and whether saving a draft as a file agrees with Q-4",
+      "rationale": "Design phase: the operator chooses from the delivered design; two of these need the maintainer.",
+      "resolved_at": "2026-12-29T18:31:31.667424Z",
+      "resolved_by": null,
+      "slot_key": "architecture-text",
+      "status": "deferred",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T18:31:00.512889Z",
+      "decision_id": "01MB1H3T50PSDZS6293KW7KVA5",
+      "final_answer": null,
+      "input_key": "schema-copies",
+      "mission_id": "01MB1GWRS9R6YMAP5VMG0TDAZG",
+      "mission_slug": "draft-packs-01MB1GWR",
+      "opened_by": "cli",
+      "options": [
+        "copy the MIT release that fits rc.10, later ones after a word on the licence",
+        "Charter serves its schemas",
+        "no copies"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Maintainer: may the published pack schemas be copied into this repository, given Charter main is EUPL-1.2 since 27 December 2026?",
+      "rationale": "Design phase: the operator chooses from the delivered design; two of these need the maintainer.",
+      "resolved_at": "2026-12-29T18:31:35.281931Z",
+      "resolved_by": null,
+      "slot_key": "schema-copies",
+      "status": "deferred",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MB1GWRS9R6YMAP5VMG0TDAZG",
+  "version": 1
+}

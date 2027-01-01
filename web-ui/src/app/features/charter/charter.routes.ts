@@ -10,6 +10,7 @@ export const CHARTER_ROUTES: Routes = [
     title: 'Artefact',
     loadComponent: () => import('./pages/artifact.page').then((m) => m.ArtifactPage),
   },
+  { path: 'drafts', loadChildren: () => import('./drafts.routes').then((m) => m.DRAFTS_ROUTES) },
   { path: 'register', title: 'Register packs', loadComponent: () => import('./pages/registration.page').then((m) => m.RegistrationPage) },
   { path: 'activations', title: 'Activations', loadComponent: () => import('./pages/activations.page').then((m) => m.ActivationsPage) },
   {

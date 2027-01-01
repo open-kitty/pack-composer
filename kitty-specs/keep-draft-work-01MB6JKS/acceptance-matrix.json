@@ -1,0 +1,119 @@
+{
+  "mission_slug": "keep-draft-work-01MB6JKS",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Handed over is not saved",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/draft.state.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:34.238279+00:00",
+      "notes": "Red proof: see red-proof.md. Also in Chromium with cancelled downloads."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "My word counts for what was handed over",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/state/draft.state.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:36.508779+00:00",
+      "notes": "Red proof: see red-proof.md. Known limit: pressed just as the next file is ready, the word counts for that one."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Questions before losing work are true",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/drafts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:38.677800+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "A mark on every page",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/app.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:40.769596+00:00",
+      "notes": "Red proof: see red-proof.md. Seen in both themes, in two rows and in forced colours."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "The bar has room for five links",
+      "proof_type": "manual_inspection",
+      "evidence": "kitty-specs/keep-draft-work-01MB6JKS/red-proof.md",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:42.876186+00:00",
+      "notes": "Measured in Chromium from 300 to 1000 px beside a scrollbar. No unit test holds the width; the checks of round 2 hold it once both are in."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "What is not kept is said",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/drafts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:44.897764+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "No word for Charter",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/drafts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:47.016656+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Groups by folder",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/draft/draft-files.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:49.009855+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Choosing is not going",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/pages/drafts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:51.132155+00:00",
+      "notes": "Red proof: see red-proof.md."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Layers",
+      "proof_type": "manual_inspection",
+      "evidence": "web-ui/src/app/features/charter/data-access/browser-tab.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:53.208653+00:00",
+      "notes": "Read by both reviewers against docs/architecture.md; the behaviour is held by the existing tests."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "No test depends on the clock",
+      "proof_type": "automated_test",
+      "evidence": "web-ui/src/app/features/charter/draft/tar.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-31T18:30:55.259299+00:00",
+      "notes": "The faults were put back to see the tests fail; see red-proof.md."
+    }
+  ],
+  "negative_invariants": []
+}

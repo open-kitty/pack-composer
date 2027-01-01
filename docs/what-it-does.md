@@ -39,7 +39,14 @@ registry, composes no packs and decides nothing. This is what it does today:
   it. Where Charter holds the row's own id and refuses its closure, the row says why. A pack Charter already holds is
   replaced only at the revision the page shows (`If-Match`); any other registration is sent with `If-None-Match: *`,
   so it never replaces a pack unseen. Only the registration in hand is shown: Charter keeps any history. Registering a
-  pack adopts it nowhere; an activation does. Removing packs and authoring pack files are not offered.
+  pack adopts it nowhere; an activation does. Removing packs is not offered.
+- **Change a pack as a draft**: open a pack's archive (`.tar.gz`) from a file, read and change its files as text, and
+  save the result as an archive again. Only what was changed differs; `pack-manifest.yaml` is left out once anything
+  did, because its checksums no longer fit. Dates, owners and permissions are not kept, only whether a file can be
+  executed; folders without a file, and what macOS puts beside the pack's folder, are left out too. A draft lives in one
+  browser tab and nowhere else. The page cannot see whether the browser kept a file, so a draft counts as saved only
+  once you say that you have it; until then the browser asks before the tab closes. Nothing of a draft is sent to
+  Charter, so Charter does not check it before you upload the file on the Register page.
 - **Understand refusals and unavailability**: every refusal is Charter's problem, rendered as it came (code, detail,
   violations by pointer, packs named), with how long Charter asks to wait when it says so on a refused write. A Charter
   that cannot be reached is shown as unavailable, never as empty.
@@ -48,4 +55,5 @@ registry, composes no packs and decides nothing. This is what it does today:
 
 - Pack Composer is for local, single-operator use. The host listens on loopback only and refuses requests addressed to
   any other host name. Whoever can reach it acts with its token's authority; Charter decides what that authority is.
-- Authoring pack source (the files of a pack) happens in the pack's own repository, not here.
+- The source of a pack is its own repository. A draft is a way to change a copy of it: put the saved files into the
+  repository, and delete `pack-manifest.yaml` there if the page says that it was left out.

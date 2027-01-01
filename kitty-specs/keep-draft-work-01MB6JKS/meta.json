@@ -1,0 +1,37 @@
+{
+  "accept_commit": "9980db0b8079e00f4c46e7840f02dcc9caf5c887",
+  "acceptance_history": [
+    {
+      "accept_commit": "9980db0b8079e00f4c46e7840f02dcc9caf5c887",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-31T18:30:57.930634+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "a9f0c695bcca1d582b81832bf1565b776b59db89",
+      "path_conventions_waived": {
+        "reason": "The project keeps its code in web-ui/ and host/, with tests beside the code."
+      }
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-31T18:30:57.930634+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "a9f0c695bcca1d582b81832bf1565b776b59db89",
+  "baseline_merge_commit": "7a2f6e92b3ad6b50d5498a2723fbb4733691789d",
+  "created_at": "2026-12-31T17:33:25.331567+00:00",
+  "flattened": false,
+  "friendly_name": "A draft is not called saved until the person has the file",
+  "merged_at": "2026-12-31T18:31:11.318610+00:00",
+  "merged_commit": "0a9c0c62e769bf3c5c904ebe6d132dce27dfc268",
+  "mid8": "01MB6JKS",
+  "mission_base_sha": "7a2f6e92b3ad6b50d5498a2723fbb4733691789d",
+  "mission_id": "01MB6JKSFF4K0WFZ8KD3S60FSC",
+  "mission_number": 4,
+  "mission_slug": "keep-draft-work-01MB6JKS",
+  "mission_type": "software-dev",
+  "purpose_context": "The maintainer reviewed the first step of drafts. A file handed to the browser counted as saved although the browser may have dropped it, and the page repeated rules that are Charter's. This mission settles these points and the smaller ones, and brings the change up to date.",
+  "purpose_tldr": "Work on a draft pack cannot get lost behind a cancelled save, and the page says only what it knows.",
+  "slug": "keep-draft-work-01MB6JKS",
+  "target_branch": "claude/mission-round-3-73",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
