@@ -389,6 +389,34 @@ describe('The focus while an activation is changed', () => {
       });
     }
 
+    it('goes to "Dismiss" when "Read it again" goes because the read on return has brought the activation', async () => {
+      await open('/activations/one');
+      await press(button('Exclude directive b'));
+      await harness.navigateByUrl('/activations/two');
+      await answer(NOT_CURRENT);
+      let release!: () => void;
+      reading = new Promise((resolve) => (release = resolve));
+      // The read on return is held, so the page is drawn without waiting for it.
+      void harness.navigateByUrl('/activations/one');
+      for (let i = 0; i < 4; i++) {
+        await new Promise((resolve) => setTimeout(resolve));
+        harness.detectChanges();
+      }
+      expect(button('Read it again')).toBeDefined();
+      const notice = page().querySelector('app-write-outcome')!;
+      const alert = notice.querySelector('[role=alert]')!;
+      button('Read it again', notice).focus();
+      path = [];
+      release();
+      await settle();
+      expect(button('Read it again', notice)).toBeUndefined();
+      expect(path).toEqual(['Dismiss']);
+      expect(focused()).toBe('Dismiss');
+      // The alert that was there says what changed, so it is heard.
+      expect(notice.querySelector('[role=alert]')).toBe(alert);
+      expect(alert.textContent).toContain('The page has read it again; decide on what it shows now.');
+    });
+
     it('goes to the chosen tab when what was not known is dismissed while Charter is still away', async () => {
       await open('/activations/one');
       await press(button('Exclude directive b'));
