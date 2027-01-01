@@ -1,5 +1,4 @@
 import { CharterPort, type EffectiveQuery, type HostInfo } from '../data-access/charter-port';
-import { PINNED_CONTRACT_VERSION } from '../data-access/charter.models';
 import type {
   RegistrationPrecondition,
   OpenPacksIndexAnswer,
@@ -34,9 +33,9 @@ import { ok, refused, type Result } from '../data-access/result';
 export const FIXTURES = {
   host: { charterUrl: 'http://127.0.0.1:18080', tokenConfigured: true, tokenSource: 'CHARTER_TOKEN_FILE' } as HostInfo,
   info: {
-    serviceVersion: PINNED_CONTRACT_VERSION,
-    contractVersion: PINNED_CONTRACT_VERSION,
-    packsContractVersion: PINNED_CONTRACT_VERSION,
+    serviceVersion: '0.3.0',
+    contractVersion: '0.3.0',
+    packsContractVersion: '0.3.0',
     packSchemaVersions: [{ schema: 'pack-descriptor', schemaVersion: '2.0' }],
   } as ServiceInfo,
   offering: {
