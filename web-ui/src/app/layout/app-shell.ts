@@ -28,10 +28,10 @@ const NAV_LINK =
         </a>
 
         <nav aria-label="Primary" class="-mx-2 flex flex-auto flex-wrap items-center gap-1 @min-[46rem]:mx-0 @min-[46rem]:flex-nowrap">
-          <a routerLink="/" routerLinkActive="bg-muted text-foreground" [routerLinkActiveOptions]="{ exact: true }" [class]="navLink">Connection</a>
-          <a routerLink="/packs" routerLinkActive="bg-muted text-foreground" [class]="navLink">Offering</a>
-          <a routerLink="/activations" routerLinkActive="bg-muted text-foreground" [class]="navLink">Activations</a>
-          <a routerLink="/register" routerLinkActive="bg-muted text-foreground" [class]="navLink">Register</a>
+          <a routerLink="/" routerLinkActive="bg-muted text-foreground" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [class]="navLink">Connection</a>
+          <a routerLink="/packs" routerLinkActive="bg-muted text-foreground" ariaCurrentWhenActive="page" [class]="navLink">Offering</a>
+          <a routerLink="/activations" routerLinkActive="bg-muted text-foreground" ariaCurrentWhenActive="page" [class]="navLink">Activations</a>
+          <a routerLink="/register" routerLinkActive="bg-muted text-foreground" ariaCurrentWhenActive="page" [class]="navLink">Register</a>
         </nav>
 
         <a routerLink="/" [attr.aria-label]="'Connection status: ' + statusLabel()" class="inline-flex">

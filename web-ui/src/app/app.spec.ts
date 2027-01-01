@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { App } from './app';
@@ -31,7 +31,7 @@ describe('App', () => {
     stubMatchMedia();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideSpartanHlm(), { provide: CharterPort, useValue: new FixtureCharterPort() }],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideSpartanHlm(), { provide: CharterPort, useValue: new FixtureCharterPort() }],
     }).compileComponents();
   });
 
@@ -53,5 +53,25 @@ describe('App', () => {
     expect(links).toEqual(['Connection', 'Offering', 'Activations', 'Register']);
     expect(el.querySelector('button[aria-label="Theme selector"]')).toBeTruthy();
     expect(el.textContent).toContain(`Charter ${FIXTURES.info.contractVersion}`);
+  });
+
+  // A screen reader says which page of the top bar is open, as the look of the link shows it.
+  it.each([
+    ['/', 'Connection'],
+    ['/packs', 'Offering'],
+    ['/packs/software-dev', 'Offering'],
+    ['/activations', 'Activations'],
+    ['/activations/my-project', 'Activations'],
+    ['/register', 'Register'],
+  ])('marks the link of %s as the current page', async (url, current) => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl(url);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('nav[aria-label="Primary"] a'));
+    const marked = links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent?.trim());
+    expect(marked).toEqual([current]);
   });
 });
